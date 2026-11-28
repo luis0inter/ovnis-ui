@@ -21,6 +21,8 @@ export interface Sighting {
     fechaHora: string | null
     caracteristicas: Caracteristica[]
     fotoUrl: string | null
+    creator: string
+
 }
 
 // SCRUM-32/33: payload for POST/PUT /api/sightings. Mirrors the backend's SightingRequest
