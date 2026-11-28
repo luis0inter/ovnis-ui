@@ -169,7 +169,14 @@ export default function SightingForm() {
             setSubmitting(false)
         }
     }
-    if(isEdit && currentEditStatus === 'loading') return <p> Cargando Avistamiento...</p>
+    if(isEdit && currentEditStatus === 'loading') return (
+        <main className="ov-profile sf-form" id="contenido">
+            <p className="sf-loading" role="status" aria-live="polite">
+                <span className="sf-loading-dot" aria-hidden="true" />
+                Cargando avistamiento…
+            </p>
+        </main>
+    )
     if(isEdit && (currentEditStatus === 'forbidden' || currentEditStatus === 'error'))
         return <div className="ov-profile"><p role="alert">{prefillNotice}</p><Link to="/sightings">Volver a avistamientos</Link></div>
     return (
@@ -260,7 +267,10 @@ export default function SightingForm() {
                     <span className="sf-label">Características</span>
 
                     {characteristics.status === 'loading' && (
-                        <p className="sf-hint" role="status">Cargando características…</p>
+                        <p className="sf-loading" role="status" aria-live="polite">
+                            <span className="sf-loading-dot" aria-hidden="true" />
+                            Cargando características…
+                        </p>
                     )}
 
                     {characteristics.status === 'error' && (
@@ -295,7 +305,12 @@ export default function SightingForm() {
                 {submitError && <p className="ov-profile__error" role="alert">{submitError}</p>}
 
                 <div className="sf-actions">
-                    <Link to="/sightings" className="sf-cancel">Cancelar</Link>
+                    <Link
+                        to={id ? `/sightings/${id}` : "/sightings"}
+                        className="sf-cancel"
+                    >
+                        Cancelar
+                    </Link>
                     <button className="sf-submit" type="submit" disabled={submitting || selectedIds.size === 0}>
                         {submitting ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Publicar avistamiento'}
                     </button>

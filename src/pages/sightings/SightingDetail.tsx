@@ -91,7 +91,9 @@ export default function SightingDetail() {
                             </div>
                             <p className="dossier-desc">{a.description?? 'No description on file.'}</p>
                             {isOwner && (
-                                <Link to={`/sightings/${a.id}/edit`}>Editar avistamiento</Link>
+                                <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
+                                    Editar avistamiento <span aria-hidden="true">→</span>
+                                </Link>
                             )}
                         </div>
 
