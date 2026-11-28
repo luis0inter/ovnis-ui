@@ -11,7 +11,10 @@ type CharacteristicsState =
     | { status: 'loading' }
     | { status: 'error'; message: string }
     | { status: 'loaded'; items: Caracteristica[] }
-
+type EditStatus = 'loading' | 'authorized' | 'forbidden' | 'error';
+type EditCheck = {
+    status: EditStatus; id: string; username: string | undefined
+}
 // "YYYY-MM-DDTHH:mm" in local time, used as the <input type="datetime-local"> max
 // so the picker itself keeps the user from choosing a future date.
 function toDatetimeLocalMax() {
@@ -30,7 +33,7 @@ export default function SightingForm() {
     const { id } = useParams()
     const isEdit = Boolean(id)
     const navigate = useNavigate()
-    const { authFetch } = useAuth()
+    const { authFetch, user} = useAuth()
     const maxDate = useMemo(toDatetimeLocalMax, [])
 
     const [title, setTitle] = useState('')
@@ -42,12 +45,14 @@ export default function SightingForm() {
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
     const [fotoUrl, setFotoUrl] = useState('')
     const [photoFailed, setPhotoFailed] = useState(false)
-
     const [characteristics, setCharacteristics] = useState<CharacteristicsState>({ status: 'loading' })
+    const [editCheck, setEditCheck] = useState<EditCheck | null>(null);
     const [prefillNotice, setPrefillNotice] = useState('')
     const [submitError, setSubmitError] = useState('')
     const [submitting, setSubmitting] = useState(false)
-
+    const username = user?.username;
+    const currentEditStatus = editCheck && editCheck.id === id &&
+    editCheck.username === username ? editCheck.status : 'loading'
     // Same catalog loaded for both Nuevo and Editar (HU-032, criterios 1 y 2): only
     // characteristics the admin keeps active are offered (SCRUM-34).
     useEffect(() => {
@@ -63,12 +68,22 @@ export default function SightingForm() {
     // getSightingById now returns the real record instead of mock data.
     useEffect(() => {
         if (!id) return
+        const mark = (status: EditStatus) =>
+            setEditCheck({status,id,username})
         let cancelled = false
+        mark('loading')
+        setPrefillNotice('')
         getSightingById(id)
             .then(sighting => {
                 if (cancelled) return
                 if (!sighting) {
                     setPrefillNotice('No se pudo cargar este avistamiento para editarlo. Puede que ya no esté disponible.')
+                    mark('error')
+                    return
+                }
+                if(!username || username !== sighting.creator){
+                    setPrefillNotice('No tienes permiso para cargar este avistamiento.')
+                    mark('forbidden')
                     return
                 }
                 setTitle(sighting.title ?? '')
@@ -76,15 +91,21 @@ export default function SightingForm() {
                 setLugar(sighting.lugar ?? '')
                 setCiudad(sighting.ciudad ?? '')
                 setRegion(sighting.region ?? '')
-                if (sighting.fechaHora) setFechaHora(toDatetimeLocalValue(sighting.fechaHora))
+                setFechaHora(sighting.fechaHora
+                    ? toDatetimeLocalValue(sighting.fechaHora)
+                    : '')
                 setSelectedIds(new Set(sighting.caracteristicas.map(c => c.id)))
                 setFotoUrl(sighting.fotoUrl ?? '')
+                setPhotoFailed(false)
+                mark('authorized')
             })
             .catch((err: Error) => {
-                if (!cancelled) setPrefillNotice(`No se pudieron cargar los datos existentes: ${err.message}`)
+                if (cancelled)return
+                setPrefillNotice(`No se pudieron cargar los datos existentes: ${err.message}`)
+                mark('error')
             })
         return () => { cancelled = true }
-    }, [id])
+    }, [id, username])
 
     function toggleCharacteristic(charId: number) {
         setSelectedIds(prev => {
@@ -98,7 +119,7 @@ export default function SightingForm() {
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
         setSubmitError('')
-
+        if(isEdit && currentEditStatus !== 'authorized') return
         const missing: string[] = []
         if (!title.trim()) missing.push('Título')
         if (!description.trim()) missing.push('Descripción')
@@ -148,9 +169,13 @@ export default function SightingForm() {
             setSubmitting(false)
         }
     }
-
+    if(isEdit && currentEditStatus === 'loading') return <p> Cargando Avistamiento...</p>
+    if(isEdit && (currentEditStatus === 'forbidden' || currentEditStatus === 'error'))
+        return <div className="ov-profile"><p role="alert">{prefillNotice}</p><Link to="/sightings">Volver a avistamientos</Link></div>
     return (
+
         <main className="ov-profile sf-form" id="contenido">
+
             <div className="ov-profile__intro">
                 <span className="ov-profile__eyebrow">// {isEdit ? 'EDITAR REGISTRO' : 'NUEVO REGISTRO'}</span>
                 <h1>{isEdit ? 'Editar avistamiento' : 'Nuevo avistamiento'}</h1>
