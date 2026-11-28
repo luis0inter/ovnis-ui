@@ -30,6 +30,8 @@ export default function SightingDetail() {
     const { user } = useAuth()
     const [state, setState] = useState<State>({ status: 'loading' })
     const [attempt, setAttempt] = useState(0)
+    const isOwner = user !== null &&
+        state.status === 'loaded' && user.username === state.avistamiento.creator;
 
     useEffect(() => {
         if (!id) return
@@ -39,12 +41,13 @@ export default function SightingDetail() {
             .then(a => { if (!cancelled) setState(a ? { status: 'loaded', avistamiento: a } : { status: 'notFound' }) })
             .catch((err: Error) => { if (!cancelled) setState({ status: 'error', message: err.message }) })
         return () => { cancelled = true }
+
     }, [id, attempt])
 
     return (
         <section className="dossier">
             <div className="dossier-top">
-                <Link to={LIST_ROUTE} className="dossier-back">← BACK TO SIGHTINGS</Link>
+                <Link to={LIST_ROUTE} className="dossier-back">← Volver a avistamientos</Link>
                 <div className="dossier-top-right">
                     <span className="dossier-tag">CLASSIFIED INVESTIGATIVE DOSSIER // DECLASSIFIED ARCHIVE</span>
                     {/* HU-036 (SCRUM-58/59): un visitante sin sesión necesita una forma de
@@ -87,7 +90,13 @@ export default function SightingDetail() {
                                 )}
                             </div>
                             <p className="dossier-desc">{a.description?? 'No description on file.'}</p>
+                            {isOwner && (
+                                <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
+                                    Editar avistamiento <span aria-hidden="true">→</span>
+                                </Link>
+                            )}
                         </div>
+
 
                         {/* Center: evidence viewer */}
                         <div className="dossier-media">

@@ -23,9 +23,6 @@ export default function App() {
       <Route element={<Layout />}>
         {/* Público: visitantes y usuarios registrados por igual (HU-009, criterio 3) */}
         <Route path="/sightings" element={<SightingsPage />} />
-        <Route path="/sightings/:id" element={<SightingDetail />} />
-
-
 
         <Route element={<RequireAuth />}>
           <Route index element={<UserHome />} />
@@ -47,6 +44,7 @@ export default function App() {
 
         <Route path="*" element={<Redirect />} />
       </Route>
+      <Route path="/sightings/:id" element={<SightingDetail />} />
     </Routes>
   )
 }
