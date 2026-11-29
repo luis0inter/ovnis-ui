@@ -1,39 +1,34 @@
 import {useState, useEffect} from "react";
 import '../../styles/AdminCharacteristics.css';
 import {useAuth} from "../../auth/AuthContext.tsx";
-
-interface Characteristic{
-    id: number;
-    nombre: string;
-}
+import type {Caracteristica} from "../../types.ts";
+import {getCaracteristicas} from "../../services/caracteristicas.ts";
 
 
 export default function AdminCharacteristicsPage() {
-    const [characteristics, setCharacteristics] = useState<Characteristic[]>([]); //stores received characteristics
-
+    const [characteristics, setCharacteristics] = useState<Caracteristica[]>([]); //stores received characteristics
     const [loading, setLoading] = useState(true); //tells if we are waiting a response
     const {authFetch} = useAuth();
     const[error, setError] = useState(''); // stores a message in case of an error
-    const [selectedCharacteristic, setSelectedCharacteristic] = useState<Characteristic | null>(null); //this state can store an object type Characteristic or a null
+    const [selectedCharacteristic, setSelectedCharacteristic] = useState<Caracteristica | null>(null); //this state can store an object type Caracteristica or a null
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [newCharacteristicName, setNewCharacteristicName] = useState('');
+    const [creating, setCreating] = useState(false);
+    const [createError, setCreateError] = useState('');
     const [editedName, setEditedName] = useState('');
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
     const [success, setSuccess] = useState('');
 
     async function loadCharacteristics(){
+
         setLoading(true);
         setError('');
 
         try{
-            const response = await fetch('http://localhost:8080/api/caracteristicas');
-            if(!response.ok){
-                setError("No se pudieron cargar las caracteísticas");
-                return;
-            }
+            const characteristicsData =  await getCaracteristicas();
 
-            const data: Characteristic[] = await response.json();
-
-            setCharacteristics(data);
+            setCharacteristics(characteristicsData);
 
         }catch(error){
 
@@ -49,7 +44,7 @@ export default function AdminCharacteristicsPage() {
         }
     }
 
-    function handleEdit(characteristic: Characteristic){
+    function handleEdit(characteristic: Caracteristica){
         setSelectedCharacteristic(characteristic);
         setEditedName(characteristic.nombre);
         setSaveError('');
@@ -64,7 +59,13 @@ export default function AdminCharacteristicsPage() {
     useEffect(() =>{
         loadCharacteristics();
     },[])
+function handleCancelCreate(){
 
+}
+
+function handleOpenCreate(){
+
+}
     async function handleSave(){
 
         if(selectedCharacteristic === null || saving){
@@ -77,7 +78,7 @@ export default function AdminCharacteristicsPage() {
         setSaveError('');
         setSuccess('');
         try{
-            const updatedCharacteristic = await authFetch<Characteristic>(
+            const updatedCharacteristic = await authFetch<Caracteristica>(
                 `/api/admin/caracteristicas/${selectedCharacteristic.id}`,
                 {
                     method: 'PUT',
@@ -117,9 +118,12 @@ export default function AdminCharacteristicsPage() {
 
     return (
         <div className="admin-characteristics">
-            <h1>Características</h1>
+            <div className="characteristics-table-header">
+                <h1>Características</h1>
 
-            <p>Administración de características de avistamientos.</p>
+                <p>Administración de características de avistamientos.</p>
+                <button onClick={handleOpenCreate}className="create-char-button"> Crear característica </button>
+            </div>
 
             {loading && <p>Cargando características...</p>}
 
@@ -147,7 +151,7 @@ export default function AdminCharacteristicsPage() {
                             <td>{characteristic.id}</td>
                             <td>{characteristic.nombre}</td>
                             <td>
-                                <button onClick={() => handleEdit(characteristic)}>Editar</button>
+                                <button className="char-button" onClick={() => handleEdit(characteristic)}>Editar</button>
                             </td>
                         </tr>
                     ))}

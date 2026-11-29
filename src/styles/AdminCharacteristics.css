@@ -1,7 +1,24 @@
 .admin-characteristics {
     color: #e5e7eb;
+    margin-left: 1rem;
+}
+.characteristics-table-header{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
 
+.create-char-button{
+    font: inherit;
+    font-weight: 600;
+    padding: 1rem;
+    width: 200px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+}
 .admin-characteristics table {
     width: 100%;
     border-collapse: collapse;
@@ -13,6 +30,7 @@
     padding: 14px 16px;
     text-align: left;
     border-bottom: 1px solid #263238;
+
 }
 
 .admin-characteristics th {
