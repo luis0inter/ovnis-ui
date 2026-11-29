@@ -111,6 +111,10 @@ export default function AdminCharacteristicsPage() {
         }
     }
 
+    async function handleDelete(){
+
+    }
+
     return (
         <div className="admin-characteristics">
             <h1>Características</h1>
