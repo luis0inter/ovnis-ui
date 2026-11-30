@@ -1,4 +1,5 @@
 import {useState, useEffect} from "react";
+import { AlertCircle, CheckCircle2, Pencil, Plus } from "lucide-react";
 import '../../styles/AdminCharacteristics.css';
 import {useAuth} from "../../auth/AuthContext.tsx";
 import type {Caracteristica} from "../../types.ts";
@@ -156,99 +157,119 @@ function handleOpenCreate(){
 
     }
 
+    void handleDelete;
+
     return (
         <div className="admin-characteristics">
             <div className="characteristics-table-header">
-                <h1>Características</h1>
-
-                <p>Administración de características de avistamientos.</p>
-                <button onClick={handleOpenCreate}className="create-char-button"> Crear característica </button>
+                <div className="characteristics-page-heading">
+                    <h1>Características</h1>
+                    <p>Gestiona el catálogo de clasificación de avistamientos.</p>
+                </div>
+                <button type="button" onClick={handleOpenCreate}
+                        className="characteristic-button characteristic-button--primary create-char-button">
+                    <Plus size={18} aria-hidden="true" />
+                    Nueva característica
+                </button>
             </div>
 
-            {loading && <p>Cargando características...</p>}
+            {loading && <p className="characteristic-loading">Cargando características...</p>}
 
-            {error && <p>{error}</p>}
+            {error && (
+                <p className="characteristic-error" role="alert">
+                    <AlertCircle size={18} aria-hidden="true" />
+                    {error}
+                </p>
+            )}
 
             {success && (
                 <p className="characteristic-success" role="status">
+                    <CheckCircle2 size={18} aria-hidden="true" />
                     {success}
                 </p>
             )}
 
             {!loading && !error && (
-                <table>
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Acciones</th>
-                    </tr>
-                    </thead>
+                <section className="characteristics-table-card" aria-labelledby="characteristics-catalog-title">
+                    <div className="characteristics-table-card-header">
+                        <h2 id="characteristics-catalog-title">Catálogo de características</h2>
+                        <span className="characteristics-count">
+                            {characteristics.length} {characteristics.length === 1 ? 'característica' : 'características'}
+                        </span>
+                    </div>
 
-                    <tbody>
-                    {characteristics.map(characteristic => (
-                        <tr key={characteristic.id}>
-                            <td>{characteristic.id}</td>
-                            <td>{characteristic.nombre}</td>
-                            <td>
-                                <button className="char-button" onClick={() => handleEdit(characteristic)}>Editar</button>
-                            </td>
-                        </tr>
-                    ))}
-                    </tbody>
-                </table>
+                    <div className="characteristics-table-scroll">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Acciones</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {characteristics.map(characteristic => (
+                                <tr key={characteristic.id}>
+                                    <td>{characteristic.id}</td>
+                                    <td>{characteristic.nombre}</td>
+                                    <td className="characteristic-actions-cell">
+                                        <button
+                                            type="button"
+                                            className="characteristic-button characteristic-button--secondary characteristic-edit-button"
+                                            onClick={() => handleEdit(characteristic)}
+                                        >
+                                            <Pencil size={15} aria-hidden="true" />
+                                            Editar
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {characteristics.length === 0 && (
+                        <p className="characteristics-empty">No hay características disponibles.</p>
+                    )}
+                </section>
             )}
 
-            {!loading && !error && characteristics.length === 0 && (
-                <p>No hay características disponibles.</p>
+            {showCreateForm && (
+                <div className="characteristic-form">
+                    <h2>Añadir característica</h2>
+                    <label htmlFor="characteristic-new-name">Nombre</label>
+                    <input
+                        id="characteristic-new-name"
+                        type="text"
+                        value={newCharacteristicName}
+                        onChange={(event) => setNewCharacteristicName(event.target.value)}
+                    />
+
+                    {createError && (
+                        <p className="characteristic-error" role="alert">
+                            <AlertCircle size={18} aria-hidden="true" />
+                            {createError}
+                        </p>
+                    )}
+
+                    <div className="characteristic-form-actions">
+                        <button type="button" className="characteristic-button characteristic-button--secondary"
+                                onClick={handleCancelCreate}>
+                            Cancelar
+                        </button>
+                        <button type="button" className="characteristic-button characteristic-button--primary"
+                                onClick={handleCreateCharacteristic} disabled={creating || !newCharacteristicName.trim()}>
+                            {creating ? 'Añadiendo...' : 'Añadir característica'}
+                        </button>
+                    </div>
+                </div>
             )}
 
-            {showCreateForm  && (
-               <div className="characteristic-form">
-                   <h2> Añadir característica </h2>
-                   <label htmlFor="characteristic-name">
-                       Nombre
-                   </label>
-
-                   <input
-                       id="characteristic-new-name"
-                       type="text"
-                       value={newCharacteristicName}
-                       onChange={(event) => setNewCharacteristicName(event.target.value)}
-                   />
-
-                   {createError && (
-                       <p className="characteristic-error" role="alert">
-                           {createError}
-                       </p>
-                   )}
-                   {success && (
-                       <p className="characteristic-success" role="status">
-                           {success}
-                       </p>
-                   )}
-
-
-                   <button type="button" onClick={handleCancelCreate}>
-                       Cancelar
-                   </button>
-
-                   <button type="button" onClick={handleCreateCharacteristic} disabled={creating || !newCharacteristicName.trim()}>
-                       {saving ? 'Añadiendo...' : 'Añadir característica'}
-                   </button>
-               </div>
-            )}
             {selectedCharacteristic !== null && (
                 <div className="characteristic-form">
-
                     <h2>Editar característica</h2>
-
-                    <p>ID: {selectedCharacteristic.id}</p>
-
-                    <label htmlFor="characteristic-name">
-                        Nombre
-                    </label>
-
+                    <p className="characteristic-id">ID: {selectedCharacteristic.id}</p>
+                    <label htmlFor="characteristic-name">Nombre</label>
                     <input
                         id="characteristic-name"
                         type="text"
@@ -258,23 +279,21 @@ function handleOpenCreate(){
 
                     {saveError && (
                         <p className="characteristic-error" role="alert">
+                            <AlertCircle size={18} aria-hidden="true" />
                             {saveError}
                         </p>
                     )}
-                    {success && (
-                        <p className="characteristic-success" role="status">
-                            {success}
-                        </p>
-                    )}
 
-                    <button type="button" onClick={handleCancel}>
-                        Cancelar
-                    </button>
-
-                    <button type="button" onClick={handleSave} disabled={saving || !editedName.trim()}>
-                        {saving ? 'Guardando...' : 'Guardar cambios'}
-                    </button>
-
+                    <div className="characteristic-form-actions">
+                        <button type="button" className="characteristic-button characteristic-button--secondary"
+                                onClick={handleCancel}>
+                            Cancelar
+                        </button>
+                        <button type="button" className="characteristic-button characteristic-button--primary"
+                                onClick={handleSave} disabled={saving || !editedName.trim()}>
+                            {saving ? 'Guardando...' : 'Guardar cambios'}
+                        </button>
+                    </div>
                 </div>
             )}
         </div>
