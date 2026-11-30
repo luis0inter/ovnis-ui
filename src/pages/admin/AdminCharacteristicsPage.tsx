@@ -2,7 +2,7 @@ import {useState, useEffect} from "react";
 import '../../styles/AdminCharacteristics.css';
 import {useAuth} from "../../auth/AuthContext.tsx";
 import type {Caracteristica} from "../../types.ts";
-import {getCaracteristicas} from "../../services/caracteristicas.ts";
+import {createCaracteristicas, getCaracteristicas} from "../../services/caracteristicas.ts";
 
 
 export default function AdminCharacteristicsPage() {
@@ -20,6 +20,32 @@ export default function AdminCharacteristicsPage() {
     const [saveError, setSaveError] = useState('');
     const [success, setSuccess] = useState('');
 
+
+    async function handleCreateCharacteristic(){
+        //guard clause technique to stop a function from continuing under certain states
+        if (creating || saving || loading) return;
+        if (!newCharacteristicName.trim()) return;
+        setCreating(true);
+        setCreateError('');
+        setSuccess('');
+        try{
+            const createdCaracteristic = await createCaracteristicas(
+                {nombre: newCharacteristicName.trim()}, authFetch
+            )
+            setCharacteristics(prev => [...prev, createdCaracteristic]);
+            setNewCharacteristicName('');
+            setSuccess('Característica creada correctamente.');
+            setShowCreateForm(false);
+        }catch (error) {
+            setCreateError(
+                error instanceof Error
+                    ? error.message
+                    : "Ocurrió un error inesperado"
+            );
+        }finally{
+            setCreating(false);
+        }
+    }
     async function loadCharacteristics(){
 
         setLoading(true);
@@ -45,6 +71,10 @@ export default function AdminCharacteristicsPage() {
     }
 
     function handleEdit(characteristic: Caracteristica){
+        if(saving || loading || creating){
+            return;
+        }
+        handleCancelCreate();
         setSelectedCharacteristic(characteristic);
         setEditedName(characteristic.nombre);
         setSaveError('');
@@ -60,11 +90,21 @@ export default function AdminCharacteristicsPage() {
         loadCharacteristics();
     },[])
 function handleCancelCreate(){
+    setShowCreateForm(false);
+    setNewCharacteristicName('');
+    setCreateError('');
 
 }
 
 function handleOpenCreate(){
-
+        if(saving || loading || creating){
+            return;
+        }
+        handleCancel();
+        setNewCharacteristicName('');
+        setCreateError('');
+        setSuccess('');
+        setShowCreateForm(true);
 }
     async function handleSave(){
 
@@ -163,8 +203,43 @@ function handleOpenCreate(){
                 <p>No hay características disponibles.</p>
             )}
 
+            {showCreateForm  && (
+               <div className="characteristic-form">
+                   <h2> Añadir característica </h2>
+                   <label htmlFor="characteristic-name">
+                       Nombre
+                   </label>
+
+                   <input
+                       id="characteristic-new-name"
+                       type="text"
+                       value={newCharacteristicName}
+                       onChange={(event) => setNewCharacteristicName(event.target.value)}
+                   />
+
+                   {createError && (
+                       <p className="characteristic-error" role="alert">
+                           {createError}
+                       </p>
+                   )}
+                   {success && (
+                       <p className="characteristic-success" role="status">
+                           {success}
+                       </p>
+                   )}
+
+
+                   <button type="button" onClick={handleCancelCreate}>
+                       Cancelar
+                   </button>
+
+                   <button type="button" onClick={handleCreateCharacteristic} disabled={creating || !newCharacteristicName.trim()}>
+                       {saving ? 'Añadiendo...' : 'Añadir característica'}
+                   </button>
+               </div>
+            )}
             {selectedCharacteristic !== null && (
-                <div className="characteristic-edit">
+                <div className="characteristic-form">
 
                     <h2>Editar característica</h2>
 
