@@ -1,16 +1,18 @@
 import {useState, useEffect} from "react";
-import { AlertCircle, CheckCircle2, Pencil, Plus } from "lucide-react";
+import {Pencil} from "lucide-react";
 import '../../styles/AdminCharacteristics.css';
 import {useAuth} from "../../auth/AuthContext.tsx";
 import type {Caracteristica} from "../../types.ts";
 import {createCaracteristicas, getCaracteristicas} from "../../services/caracteristicas.ts";
-
+import CharacteristicsHeader from "../../components/characteristics/CharacteristicsHeader.tsx";
+import CharacteristicsAlert from "../../components/characteristics/CharacteristicsAlert.tsx";
+import CharacteristicForm from "../../components/characteristics/CharacteristicForm.tsx";
 
 export default function AdminCharacteristicsPage() {
     const [characteristics, setCharacteristics] = useState<Caracteristica[]>([]); //stores received characteristics
     const [loading, setLoading] = useState(true); //tells if we are waiting a response
     const {authFetch} = useAuth();
-    const[error, setError] = useState(''); // stores a message in case of an error
+    const [error, setError] = useState(''); // stores a message in case of an error
     const [selectedCharacteristic, setSelectedCharacteristic] = useState<Caracteristica | null>(null); //this state can store an object type Caracteristica or a null
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [newCharacteristicName, setNewCharacteristicName] = useState('');
@@ -21,15 +23,14 @@ export default function AdminCharacteristicsPage() {
     const [saveError, setSaveError] = useState('');
     const [success, setSuccess] = useState('');
 
-
-    async function handleCreateCharacteristic(){
+    async function handleCreateCharacteristic() {
         //guard clause technique to stop a function from continuing under certain states
         if (creating || saving || loading) return;
         if (!newCharacteristicName.trim()) return;
         setCreating(true);
         setCreateError('');
         setSuccess('');
-        try{
+        try {
             const createdCaracteristic = await createCaracteristicas(
                 {nombre: newCharacteristicName.trim()}, authFetch
             )
@@ -37,27 +38,28 @@ export default function AdminCharacteristicsPage() {
             setNewCharacteristicName('');
             setSuccess('Característica creada correctamente.');
             setShowCreateForm(false);
-        }catch (error) {
+        } catch (error) {
             setCreateError(
                 error instanceof Error
                     ? error.message
                     : "Ocurrió un error inesperado"
             );
-        }finally{
+        } finally {
             setCreating(false);
         }
     }
-    async function loadCharacteristics(){
+
+    async function loadCharacteristics() {
 
         setLoading(true);
         setError('');
 
-        try{
-            const characteristicsData =  await getCaracteristicas();
+        try {
+            const characteristicsData = await getCaracteristicas();
 
             setCharacteristics(characteristicsData);
 
-        }catch(error){
+        } catch (error) {
 
             setError(
                 error instanceof Error
@@ -65,14 +67,14 @@ export default function AdminCharacteristicsPage() {
                     : "Ocurrió un error inesperado"
             );
 
-        }finally{
+        } finally {
             setLoading(false);
 
         }
     }
 
-    function handleEdit(characteristic: Caracteristica){
-        if(saving || loading || creating){
+    function handleEdit(characteristic: Caracteristica) {
+        if (saving || loading || creating) {
             return;
         }
         handleCancelCreate();
@@ -82,43 +84,43 @@ export default function AdminCharacteristicsPage() {
         setSuccess('');
     }
 
-    function handleCancel(){
+    function handleCancel() {
+        if (saving) return;
         setSelectedCharacteristic(null);
         setEditedName('');
     }
 
-    useEffect(() =>{
+    useEffect(() => {
         loadCharacteristics();
-    },[])
-function handleCancelCreate(){
-    setShowCreateForm(false);
-    setNewCharacteristicName('');
-    setCreateError('');
+    }, [])
 
-}
+    function handleCancelCreate() {
+        if (creating) return
+        setShowCreateForm(false);
+        setNewCharacteristicName('');
+        setCreateError('');
 
-function handleOpenCreate(){
-        if(saving || loading || creating){
-            return;
-        }
+    }
+
+    function handleOpenCreate() {
+        if (saving || loading || creating || showCreateForm) return;
         handleCancel();
         setNewCharacteristicName('');
         setCreateError('');
         setSuccess('');
         setShowCreateForm(true);
-}
-    async function handleSave(){
+    }
 
-        if(selectedCharacteristic === null || saving){
+    async function handleSave() {
+
+        if (selectedCharacteristic === null || saving) {
             return;
         }
-        if(editedName === ''){
-            return;
-        }
+        if (!editedName.trim()) return;
         setSaving(true);
         setSaveError('');
         setSuccess('');
-        try{
+        try {
             const updatedCharacteristic = await authFetch<Caracteristica>(
                 `/api/admin/caracteristicas/${selectedCharacteristic.id}`,
                 {
@@ -141,53 +143,33 @@ function handleOpenCreate(){
             setSelectedCharacteristic(null);
             setEditedName('');
             setSuccess('Característica actualizada correctamente.');
-        }catch (error) {
+        } catch (error) {
             setSaveError(
                 error instanceof Error
-                ? error.message
+                    ? error.message
                     : 'Ocurrió un error inesperado'
             );
-        }finally{
+        } finally {
             setSaving(false);
 
         }
     }
 
-    async function handleDelete(){
+    async function handleDelete() {
 
     }
 
     void handleDelete;
-
+    const isEditing = selectedCharacteristic !== null;
+    const isFormOpen = showCreateForm || isEditing;
     return (
         <div className="admin-characteristics">
-            <div className="characteristics-table-header">
-                <div className="characteristics-page-heading">
-                    <h1>Características</h1>
-                    <p>Gestiona el catálogo de clasificación de avistamientos.</p>
-                </div>
-                <button type="button" onClick={handleOpenCreate}
-                        className="characteristic-button characteristic-button--primary create-char-button">
-                    <Plus size={18} aria-hidden="true" />
-                    Nueva característica
-                </button>
-            </div>
+            <CharacteristicsHeader onCreate={handleOpenCreate}
+                                   disabled={saving || loading || creating || showCreateForm}/>
 
             {loading && <p className="characteristic-loading">Cargando características...</p>}
-
-            {error && (
-                <p className="characteristic-error" role="alert">
-                    <AlertCircle size={18} aria-hidden="true" />
-                    {error}
-                </p>
-            )}
-
-            {success && (
-                <p className="characteristic-success" role="status">
-                    <CheckCircle2 size={18} aria-hidden="true" />
-                    {success}
-                </p>
-            )}
+            <CharacteristicsAlert message={success} variant="success"/>
+            <CharacteristicsAlert message={error} variant="error"/>
 
             {!loading && !error && (
                 <section className="characteristics-table-card" aria-labelledby="characteristics-catalog-title">
@@ -217,8 +199,9 @@ function handleOpenCreate(){
                                             type="button"
                                             className="characteristic-button characteristic-button--secondary characteristic-edit-button"
                                             onClick={() => handleEdit(characteristic)}
+                                            disabled={saving || loading || creating}
                                         >
-                                            <Pencil size={15} aria-hidden="true" />
+                                            <Pencil size={15} aria-hidden="true"/>
                                             Editar
                                         </button>
                                     </td>
@@ -234,68 +217,14 @@ function handleOpenCreate(){
                 </section>
             )}
 
-            {showCreateForm && (
-                <div className="characteristic-form">
-                    <h2>Añadir característica</h2>
-                    <label htmlFor="characteristic-new-name">Nombre</label>
-                    <input
-                        id="characteristic-new-name"
-                        type="text"
-                        value={newCharacteristicName}
-                        onChange={(event) => setNewCharacteristicName(event.target.value)}
-                    />
-
-                    {createError && (
-                        <p className="characteristic-error" role="alert">
-                            <AlertCircle size={18} aria-hidden="true" />
-                            {createError}
-                        </p>
-                    )}
-
-                    <div className="characteristic-form-actions">
-                        <button type="button" className="characteristic-button characteristic-button--secondary"
-                                onClick={handleCancelCreate}>
-                            Cancelar
-                        </button>
-                        <button type="button" className="characteristic-button characteristic-button--primary"
-                                onClick={handleCreateCharacteristic} disabled={creating || !newCharacteristicName.trim()}>
-                            {creating ? 'Añadiendo...' : 'Añadir característica'}
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {selectedCharacteristic !== null && (
-                <div className="characteristic-form">
-                    <h2>Editar característica</h2>
-                    <p className="characteristic-id">ID: {selectedCharacteristic.id}</p>
-                    <label htmlFor="characteristic-name">Nombre</label>
-                    <input
-                        id="characteristic-name"
-                        type="text"
-                        value={editedName}
-                        onChange={(event) => setEditedName(event.target.value)}
-                    />
-
-                    {saveError && (
-                        <p className="characteristic-error" role="alert">
-                            <AlertCircle size={18} aria-hidden="true" />
-                            {saveError}
-                        </p>
-                    )}
-
-                    <div className="characteristic-form-actions">
-                        <button type="button" className="characteristic-button characteristic-button--secondary"
-                                onClick={handleCancel}>
-                            Cancelar
-                        </button>
-                        <button type="button" className="characteristic-button characteristic-button--primary"
-                                onClick={handleSave} disabled={saving || !editedName.trim()}>
-                            {saving ? 'Guardando...' : 'Guardar cambios'}
-                        </button>
-                    </div>
-                </div>
-            )}
+            {isFormOpen && (<CharacteristicForm mode={isEditing ? 'edit' : 'create'}
+                                                characteristicId={selectedCharacteristic?.id}
+                                                value={isEditing ? editedName : newCharacteristicName}
+                                                error={isEditing ? saveError : createError}
+                                                pending={saving || creating}
+                                                onChange={isEditing ? setEditedName : setNewCharacteristicName}
+                                                onSubmit={isEditing ? handleSave : handleCreateCharacteristic}
+                                                onCancel={isEditing ? handleCancel : handleCancelCreate}/>)}
         </div>
     )
 }
