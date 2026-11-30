@@ -1,12 +1,13 @@
-import {useState, useEffect} from "react";
-import {Pencil} from "lucide-react";
+import {useState, useEffect, useRef} from "react";
+import {Pencil, Trash2} from "lucide-react";
 import '../../styles/AdminCharacteristics.css';
 import {useAuth} from "../../auth/AuthContext.tsx";
 import type {Caracteristica} from "../../types.ts";
-import {createCaracteristicas, getCaracteristicas} from "../../services/caracteristicas.ts";
+import {createCaracteristicas, deleteCaracteristica, getCaracteristicas} from "../../services/caracteristicas.ts";
 import CharacteristicsHeader from "../../components/characteristics/CharacteristicsHeader.tsx";
 import CharacteristicsAlert from "../../components/characteristics/CharacteristicsAlert.tsx";
 import CharacteristicForm from "../../components/characteristics/CharacteristicForm.tsx";
+import ConfirmationDialog from "../../components/common/ConfirmationDialog.tsx";
 
 export default function AdminCharacteristicsPage() {
     const [characteristics, setCharacteristics] = useState<Caracteristica[]>([]); //stores received characteristics
@@ -22,14 +23,22 @@ export default function AdminCharacteristicsPage() {
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState('');
     const [success, setSuccess] = useState('');
+    const [deletingId, setDeletingId] = useState<number | null>(null);
+    const [deleteError, setDeleteError] = useState('');
+    const [characteristicToDelete, setCharacteristicToDelete] = useState<Caracteristica | null>(null);
+    const isDeleting = deletingId !== null;
+    const isConfirmationOpen = characteristicToDelete !== null;
+    const isBusy = loading || creating || saving || isDeleting || isConfirmationOpen;
+    const deleteRequestGuard = useRef(false);
 
     async function handleCreateCharacteristic() {
         //guard clause technique to stop a function from continuing under certain states
-        if (creating || saving || loading) return;
+        if (isBusy) return;
         if (!newCharacteristicName.trim()) return;
         setCreating(true);
         setCreateError('');
         setSuccess('');
+        setDeleteError('');
         try {
             const createdCaracteristic = await createCaracteristicas(
                 {nombre: newCharacteristicName.trim()}, authFetch
@@ -47,6 +56,44 @@ export default function AdminCharacteristicsPage() {
         } finally {
             setCreating(false);
         }
+    }
+    async function handleDelete(id: number) {
+        if (loading || creating || saving || deletingId !== null || deleteRequestGuard.current ||
+            characteristicToDelete?.id !== id) return;
+        deleteRequestGuard.current = true;
+        setDeletingId(id);
+        setDeleteError('');
+        setSuccess('');
+        try {
+            await deleteCaracteristica(id, authFetch);
+            setCharacteristics(previous =>
+                previous.filter(characteristic => characteristic.id !== id)
+            );
+            setCharacteristicToDelete(null);
+            setSuccess('Característica eliminada correctamente.');
+        } catch (error) {
+            setDeleteError(
+                error instanceof Error
+                    ? error.message
+                    : 'Ocurrió un error inesperado'
+            );
+        } finally {
+            deleteRequestGuard.current = false;
+            setDeletingId(null);
+        }
+    }
+
+    function handleOpenDelete(characteristic: Caracteristica) {
+        if (isBusy || isFormOpen || characteristicToDelete !== null) return;
+        setDeleteError('');
+        setSuccess('');
+        setCharacteristicToDelete(characteristic);
+    }
+
+    function handleCancelDelete() {
+        if (isDeleting) return;
+        setCharacteristicToDelete(null);
+        setDeleteError('');
     }
 
     async function loadCharacteristics() {
@@ -73,15 +120,16 @@ export default function AdminCharacteristicsPage() {
         }
     }
 
+
+
     function handleEdit(characteristic: Caracteristica) {
-        if (saving || loading || creating) {
-            return;
-        }
+        if (isBusy) return;
         handleCancelCreate();
         setSelectedCharacteristic(characteristic);
         setEditedName(characteristic.nombre);
         setSaveError('');
         setSuccess('');
+        setDeleteError('');
     }
 
     function handleCancel() {
@@ -103,7 +151,7 @@ export default function AdminCharacteristicsPage() {
     }
 
     function handleOpenCreate() {
-        if (saving || loading || creating || showCreateForm) return;
+        if (isBusy) return;
         handleCancel();
         setNewCharacteristicName('');
         setCreateError('');
@@ -112,10 +160,8 @@ export default function AdminCharacteristicsPage() {
     }
 
     async function handleSave() {
-
-        if (selectedCharacteristic === null || saving) {
-            return;
-        }
+        if (selectedCharacteristic === null || saving ||
+            creating || loading || isDeleting) return;
         if (!editedName.trim()) return;
         setSaving(true);
         setSaveError('');
@@ -155,23 +201,18 @@ export default function AdminCharacteristicsPage() {
         }
     }
 
-    async function handleDelete() {
-
-    }
-
-    void handleDelete;
     const isEditing = selectedCharacteristic !== null;
     const isFormOpen = showCreateForm || isEditing;
     return (
         <div className="admin-characteristics">
             <CharacteristicsHeader onCreate={handleOpenCreate}
-                                   disabled={saving || loading || creating || showCreateForm}/>
+                                   disabled={isBusy || showCreateForm}/>
 
             {loading && <p className="characteristic-loading">Cargando características...</p>}
             <CharacteristicsAlert message={success} variant="success"/>
             <CharacteristicsAlert message={error} variant="error"/>
-
             {!loading && !error && (
+
                 <section className="characteristics-table-card" aria-labelledby="characteristics-catalog-title">
                     <div className="characteristics-table-card-header">
                         <h2 id="characteristics-catalog-title">Catálogo de características</h2>
@@ -195,15 +236,26 @@ export default function AdminCharacteristicsPage() {
                                     <td>{characteristic.id}</td>
                                     <td>{characteristic.nombre}</td>
                                     <td className="characteristic-actions-cell">
-                                        <button
-                                            type="button"
-                                            className="characteristic-button characteristic-button--secondary characteristic-edit-button"
-                                            onClick={() => handleEdit(characteristic)}
-                                            disabled={saving || loading || creating}
-                                        >
-                                            <Pencil size={15} aria-hidden="true"/>
-                                            Editar
-                                        </button>
+                                        <div className="characteristic-row-actions">
+                                            <button
+                                                type="button"
+                                                className="characteristic-button characteristic-button--secondary characteristic-edit-button"
+                                                onClick={() => handleEdit(characteristic)}
+                                                disabled={saving || loading || creating || isDeleting}
+                                            >
+                                                <Pencil size={15} aria-hidden="true"/>
+                                                Editar
+                                            </button>
+                                            <button onClick={() => handleOpenDelete(characteristic)}
+                                                    className="characteristic-button characteristic-button--danger"
+                                                    disabled={isBusy || isFormOpen}
+                                                    type="button">
+                                                <Trash2  size={15} aria-hidden="true"/>
+                                                {deletingId === characteristic.id ? 'Eliminando...' : 'Eliminar'}
+                                            </button>
+
+                                        </div>
+
                                     </td>
                                 </tr>
                             ))}
@@ -225,6 +277,21 @@ export default function AdminCharacteristicsPage() {
                                                 onChange={isEditing ? setEditedName : setNewCharacteristicName}
                                                 onSubmit={isEditing ? handleSave : handleCreateCharacteristic}
                                                 onCancel={isEditing ? handleCancel : handleCancelCreate}/>)}
+
+            {characteristicToDelete !== null && (
+                <ConfirmationDialog
+                    title="¿Eliminar característica?"
+                    message="Estás a punto de eliminar del catálogo:"
+                    itemName={characteristicToDelete.nombre}
+                    description="La característica dejará de estar disponible para nuevos avistamientos. Los avistamientos registrados anteriormente conservarán su información."
+                    confirmLabel="Eliminar"
+                    pendingLabel="Eliminando..."
+                    pending={isDeleting}
+                    error={deleteError}
+                    onConfirm={() => handleDelete(characteristicToDelete.id)}
+                    onCancel={handleCancelDelete}
+                />
+            )}
         </div>
     )
 }
