@@ -1,5 +1,5 @@
 import CharacteristicsAlert from "./CharacteristicsAlert.tsx";
-
+import { useRef, useEffect } from "react";
 type FormMode = 'create' | 'edit';
 
 interface CharacteristicFormProps {
@@ -31,8 +31,17 @@ export default function CharacteristicForm({
         ? 'Guardar cambios' : 'Añadir característica';
     const pendingLabel = isEditing
         ? 'Guardando...' : 'Añadiendo...';
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        dialogRef.current?.showModal();
+    }, []);
+
     return (
-        <div className="characteristic-form">
+        <dialog ref={dialogRef} className="characteristic-form"
+                onCancel={(event) => {
+                    event.preventDefault();
+                    if (!pending) onCancel();
+                }}>
             <h2>{title}</h2>
             {isEditing && characteristicId !== undefined && (
                 <p className="characteristic-id">ID: {characteristicId}</p>
@@ -58,6 +67,6 @@ export default function CharacteristicForm({
             </div>
 
 
-        </div>
+        </dialog>
     );
 }
