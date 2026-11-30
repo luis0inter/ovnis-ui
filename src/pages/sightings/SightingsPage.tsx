@@ -96,7 +96,7 @@ export default function SightingsPage() {
                                 </Link>
                             )}
 
-                            {user && (
+                            {user?.role === 'USER' && (
                                 <Link to="/sightings/new" className="uh-secondary-action">
                                     Publicar un avistamiento
                                 </Link>

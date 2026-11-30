@@ -4,6 +4,10 @@ export interface Caracteristica {
     nombre: string
 }
 
+export interface CaracteristicaInput{
+    nombre: string;
+}
+
 // Mirrors the backend's SightingResponse exactly (confirmed against ovnis_api's
 // SightingController/SightingResponse). Fixes the field-name mismatch reported in
 // SCRUM-36/76 (the old `location`/`date`/`photoURL`/`characteristics: string[]` never
