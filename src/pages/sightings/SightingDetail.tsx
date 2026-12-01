@@ -33,7 +33,7 @@ export default function SightingDetail() {
     const isOwner = user !== null &&
         state.status === 'loaded' && user.username === state.avistamiento.creator;
     const canEdit = isOwner && user?.role === 'USER';
-
+    const canDelete = isOwner && user?.role === 'USER';
     useEffect(() => {
         if (!id) return
         let cancelled = false
@@ -91,11 +91,20 @@ export default function SightingDetail() {
                                 )}
                             </div>
                             <p className="dossier-desc">{a.description?? 'No description on file.'}</p>
-                            {canEdit && (
-                                <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
-                                    Editar avistamiento <span aria-hidden="true">→</span>
-                                </Link>
-                            )}
+                            <div className="dossier-actions">
+                                {canEdit && (
+                                    <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
+                                        Editar avistamiento <span aria-hidden="true">→</span>
+                                    </Link>
+                                )}
+
+                                {canDelete && (
+                                    <button className="dossier-delete-btn" type="button">
+                                        Eliminar avistamiento <span aria-hidden="true">→</span>
+                                    </button>
+                                )}
+                            </div>
+
                         </div>
 
 
