@@ -1,7 +1,7 @@
 .admin-characteristics {
-    width: 100%;
+    width: calc(100% - 128px);
     max-width: 1200px;
-    margin: 32px 0 0 64px;
+    margin: 32px auto 0;
     padding: 0 24px;
     box-sizing: border-box;
     color: #e5e7eb;
@@ -300,6 +300,7 @@
 
 @media (max-width: 640px) {
     .admin-characteristics {
+        width: calc(100% - 32px);
         margin-top: 20px;
         padding: 0 16px;
     }
