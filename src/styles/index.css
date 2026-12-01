@@ -110,8 +110,20 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.5rem; margin:
 dt { color: var(--muted); }
 dd { margin: 0; font-weight: 600; }
 
-/* Shared full-screen application shell */
+/* Shared full-screen application shell.
+   Defines the --uh-* custom properties here (not just on .user-home) because
+   NavBar/.uh-nav now renders inside .app-header, a sibling of .user-home, not
+   a descendant — without this, var(--uh-accent)/var(--uh-text) resolve to
+   nothing there and the active/hover nav link (e.g. "Inicio" on the home
+   screen) goes invisible against the dark header background. */
 .app-shell {
+  --uh-bg: #05090c;
+  --uh-panel: #090f13;
+  --uh-text: #eef1f1;
+  --uh-muted: #929ca1;
+  --uh-dim: #647075;
+  --uh-border: rgba(173, 195, 201, 0.14);
+  --uh-accent: #56d9d4;
   width: 100%;
   min-height: 100vh;
   background: #05090c;

@@ -1,16 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../auth/AuthContext.tsx'
-import type { Caracteristica } from '../../types.ts'
 import { getCaracteristicas } from '../../services/caracteristicas.ts'
 import { createSighting, getSightingById, updateSighting } from '../../services/sightnings.ts'
+import LocationFields from '../../components/sightings/LocationFields.tsx'
+import PhotoUrlField from '../../components/sightings/PhotoUrlField.tsx'
+import CharacteristicsPicker, { type CharacteristicsState } from '../../components/sightings/CharacteristicsPicker.tsx'
 import '../../styles/UserProfile.css'
 import '../../styles/SightingForm.css'
 
-type CharacteristicsState =
-    | { status: 'loading' }
-    | { status: 'error'; message: string }
-    | { status: 'loaded'; items: Caracteristica[] }
 type EditStatus = 'loading' | 'authorized' | 'forbidden' | 'error';
 type EditCheck = {
     status: EditStatus; id: string; username: string | undefined
@@ -217,20 +215,14 @@ export default function SightingForm() {
                     />
                 </div>
 
-                <div className="sf-grid">
-                    <div className="sf-field">
-                        <label className="sf-label" htmlFor="sf-lugar">Lugar</label>
-                        <input className="sf-input" id="sf-lugar" value={lugar} onChange={e => setLugar(e.target.value)} />
-                    </div>
-                    <div className="sf-field">
-                        <label className="sf-label" htmlFor="sf-ciudad">Ciudad</label>
-                        <input className="sf-input" id="sf-ciudad" value={ciudad} onChange={e => setCiudad(e.target.value)} />
-                    </div>
-                    <div className="sf-field">
-                        <label className="sf-label" htmlFor="sf-region">Región</label>
-                        <input className="sf-input" id="sf-region" value={region} onChange={e => setRegion(e.target.value)} />
-                    </div>
-                </div>
+                <LocationFields
+                    lugar={lugar}
+                    ciudad={ciudad}
+                    region={region}
+                    onLugarChange={setLugar}
+                    onCiudadChange={setCiudad}
+                    onRegionChange={setRegion}
+                />
 
                 <div className="sf-field">
                     <label className="sf-label" htmlFor="sf-fecha">Fecha y hora del avistamiento</label>
@@ -244,65 +236,18 @@ export default function SightingForm() {
                     />
                 </div>
 
-                <div className="sf-field">
-                    <label className="sf-label" htmlFor="sf-foto">URL de la fotografía (opcional)</label>
-                    <input
-                        className="sf-input"
-                        id="sf-foto"
-                        type="url"
-                        placeholder="https://..."
-                        value={fotoUrl}
-                        onChange={e => { setFotoUrl(e.target.value); setPhotoFailed(false) }}
-                    />
-                    {fotoUrl.trim() && (
-                        photoFailed ? (
-                            <p className="sf-hint">No se pudo cargar la vista previa de esa URL.</p>
-                        ) : (
-                            <div className="sf-photo-preview">
-                                <img src={fotoUrl.trim()} alt="Vista previa de la fotografía" onError={() => setPhotoFailed(true)} />
-                            </div>
-                        )
-                    )}
-                </div>
+                <PhotoUrlField
+                    value={fotoUrl}
+                    failed={photoFailed}
+                    onChange={value => { setFotoUrl(value); setPhotoFailed(false) }}
+                    onPreviewError={() => setPhotoFailed(true)}
+                />
 
-                <div className="sf-field">
-                    <span className="sf-label">Características</span>
-
-                    {characteristics.status === 'loading' && (
-                        <p className="sf-loading" role="status" aria-live="polite">
-                            <span className="sf-loading-dot" aria-hidden="true" />
-                            Cargando características…
-                        </p>
-                    )}
-
-                    {characteristics.status === 'error' && (
-                        <p className="ov-profile__error" role="alert">{characteristics.message}</p>
-                    )}
-
-                    {characteristics.status === 'loaded' && characteristics.items.length === 0 && (
-                        <p className="sf-hint">El administrador aún no ha registrado características.</p>
-                    )}
-
-                    {characteristics.status === 'loaded' && characteristics.items.length > 0 && (
-                        <div className="sf-chips" role="group" aria-label="Características disponibles">
-                            {characteristics.items.map(c => {
-                                const checked = selectedIds.has(c.id)
-                                return (
-                                    <button
-                                        key={c.id}
-                                        type="button"
-                                        className={`sf-chip${checked ? ' sf-chip--selected' : ''}`}
-                                        aria-pressed={checked}
-                                        onClick={() => toggleCharacteristic(c.id)}
-                                    >
-                                        {c.nombre}
-                                    </button>
-                                )
-                            })}
-                        </div>
-                    )}
-                    <p className="sf-hint">Selecciona al menos una característica para poder publicar.</p>
-                </div>
+                <CharacteristicsPicker
+                    state={characteristics}
+                    selectedIds={selectedIds}
+                    onToggle={toggleCharacteristic}
+                />
 
                 {submitError && <p className="ov-profile__error" role="alert">{submitError}</p>}
 
@@ -310,7 +255,6 @@ export default function SightingForm() {
                     <Link
                         to={fromProfile ? '/profile' : (id ? `/sightings/${id}` : '/sightings')}
                         className="sf-cancel"
-                        state={fromProfile ? undefined : undefined}
                     >
                         Cancelar
                     </Link>
