@@ -40,10 +40,16 @@ export interface CreatedSighting {
   id: number
 }
 
+
+
 export async function createSighting(payload: SightingFormInput, authFetch: AuthedFetch): Promise<CreatedSighting> {
   return authFetch<CreatedSighting>('/api/sightings', { method: 'POST', body: payload })
 }
 
 export async function updateSighting(id: string, payload: SightingFormInput, authFetch: AuthedFetch): Promise<CreatedSighting> {
   return authFetch<CreatedSighting>(`/api/sightings/${encodeURIComponent(id)}`, { method: 'PUT', body: payload })
+}
+
+export async function deleteSighting(id: string, authFetch : AuthedFetch) : Promise<void>{
+    return authFetch<void>(`/api/sightings/${encodeURIComponent(id)}`, { method: 'DELETE'})
 }
