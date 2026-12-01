@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react'
-import {Link, useParams} from 'react-router'
+import {Link, useParams, useNavigate} from 'react-router'
 import {Calendar, MapPin} from 'lucide-react'
 import type {Sighting} from '../../types.ts'
-import {getSightingById} from "../../services/sightnings.ts";
+import {getSightingById, deleteSighting} from "../../services/sightnings.ts";
 import {useAuth} from '../../auth/AuthContext.tsx'
 import "../../styles/SightingDetail.css"
 import ConfirmationDialog from "../../components/common/ConfirmationDialog.tsx";
@@ -34,7 +34,8 @@ export default function SightingDetail() {
     const [state, setState] = useState<State>({status: 'loading'})
     const [attempt, setAttempt] = useState(0)
     const {id} = useParams()
-    const {user} = useAuth()
+    const {user, authFetch} = useAuth()
+    const navigate = useNavigate()
     const isOwner = user !== null &&
         state.status === 'loaded' && user.username === state.avistamiento.creator;
     const canEdit = isOwner && user?.role === 'USER';
@@ -63,8 +64,34 @@ export default function SightingDetail() {
         setShowDeleteDialog(true);
     }
 
-    function handleConfirmDelete() {
-        console.log('deleted');
+    async function handleConfirmDelete() {
+        if (
+            !id ||
+            !canDelete ||
+            deleting ||
+            !showDeleteDialog ||
+            state.status !== 'loaded' ||
+            String(state.avistamiento.id) !== id
+        ) return;
+
+        setDeleteError('');
+        setDeleting(true);
+
+        try {
+            await deleteSighting(id, authFetch);
+
+            setShowDeleteDialog(false);
+            navigate(LIST_ROUTE, { replace: true });
+
+        } catch (err: unknown) {
+            setDeleteError(
+                err instanceof Error
+                    ? err.message
+                    : 'No se pudo eliminar el avistamiento.'
+            );
+        } finally {
+            setDeleting(false);
+        }
     }
 
     function handleCancelDelete() {
