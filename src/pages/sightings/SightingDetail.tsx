@@ -5,6 +5,7 @@ import type {Sighting} from  '../../types.ts'
 import {getSightingById} from "../../services/sightnings.ts";
 import { useAuth } from '../../auth/AuthContext.tsx'
 import "../../styles/SightingDetail.css"
+import ConfirmationDialog from "../../components/common/ConfirmationDialog.tsx";
 
 type State =
     | { status: 'loading' }
@@ -26,17 +27,18 @@ function formatLocation(a: { lugar: string | null; ciudad: string | null; region
 }
 
 export default function SightingDetail() {
-    const { id } = useParams()
-    const { user } = useAuth()
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
     const [state, setState] = useState<State>({ status: 'loading' })
     const [attempt, setAttempt] = useState(0)
+    const { id } = useParams()
+    const { user } = useAuth()
     const isOwner = user !== null &&
         state.status === 'loaded' && user.username === state.avistamiento.creator;
     const canEdit = isOwner && user?.role === 'USER';
     const canDelete = isOwner && user?.role === 'USER';
-    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-    const [deleting, setDeleting] = useState(false);
-    const [deleteError, setDeleteError] = useState('');
+
     useEffect(() => {
         if (!id) return
         let cancelled = false
@@ -47,6 +49,15 @@ export default function SightingDetail() {
         return () => { cancelled = true }
 
     }, [id, attempt])
+
+    function handleOpenDelete(){
+        setShowDeleteDialog(true);
+    }
+
+    function handleConfirmDelete() {
+
+    }
+
 
     return (
         <section className="dossier">
@@ -81,11 +92,13 @@ export default function SightingDetail() {
                 const a = state.avistamiento
                 return (
                     <div className="dossier-grid">
+                        {canDelete && showDeleteDialog && <ConfirmationDialog title={"Eliminar avistamiento"} pending={deleting} onCancel={handleConfirmDelete}/>}
                         {/* Left: case narrative */}
                         <div className="dossier-info">
                             <div>
                                 <span className="dossier-case">CASE #{a.id}</span>
                                 <h1 className="dossier-title">{a.title ?? 'Untitled Sighting'}</h1>
+
                             </div>
                             <div className="dossier-meta">
                                 <div><MapPin size={14} /><span>{formatLocation(a) ?? 'Location unknown'}</span></div>
@@ -102,7 +115,7 @@ export default function SightingDetail() {
                                 )}
 
                                 {canDelete && (
-                                    <button className="dossier-delete-btn" type="button">
+                                    <button className="dossier-delete-btn" type="button" onClick={handleOpenDelete}>
                                         Eliminar avistamiento <span aria-hidden="true">→</span>
                                     </button>
                                 )}
