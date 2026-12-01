@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../../auth/AuthContext.tsx'
 import type { Caracteristica } from '../../types.ts'
 import { getCaracteristicas } from '../../services/caracteristicas.ts'
@@ -33,6 +33,8 @@ export default function SightingForm() {
     const { id } = useParams()
     const isEdit = Boolean(id)
     const navigate = useNavigate()
+    const location = useLocation()
+    const fromProfile = (location.state as { from?: string } | null)?.from === '/profile'
     const { authFetch, user} = useAuth()
     const maxDate = useMemo(toDatetimeLocalMax, [])
 
@@ -163,7 +165,7 @@ export default function SightingForm() {
             const result = isEdit && id
                 ? await updateSighting(id, payload, authFetch)
                 : await createSighting(payload, authFetch)
-            navigate(`/sightings/${result.id}`)
+            navigate(fromProfile ? '/profile' : `/sightings/${result.id}`)
         } catch (err) {
             setSubmitError((err as Error).message)
             setSubmitting(false)
@@ -178,7 +180,7 @@ export default function SightingForm() {
         </main>
     )
     if(isEdit && (currentEditStatus === 'forbidden' || currentEditStatus === 'error'))
-        return <div className="ov-profile"><p role="alert">{prefillNotice}</p><Link to="/sightings">Volver a avistamientos</Link></div>
+        return <div className="ov-profile"><p role="alert">{prefillNotice}</p><Link to={fromProfile ? '/profile' : '/sightings'}>{fromProfile ? 'Volver al perfil' : 'Volver a avistamientos'}</Link></div>
     return (
 
         <main className="ov-profile sf-form" id="contenido">
@@ -306,8 +308,9 @@ export default function SightingForm() {
 
                 <div className="sf-actions">
                     <Link
-                        to={id ? `/sightings/${id}` : "/sightings"}
+                        to={fromProfile ? '/profile' : (id ? `/sightings/${id}` : '/sightings')}
                         className="sf-cancel"
+                        state={fromProfile ? undefined : undefined}
                     >
                         Cancelar
                     </Link>

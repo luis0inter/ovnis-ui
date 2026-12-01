@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Link, useParams, useNavigate} from 'react-router'
+import {Link, useLocation, useParams, useNavigate} from 'react-router'
 import {Calendar, MapPin, Trash2} from 'lucide-react'
 import type {Sighting} from '../../types.ts'
 import {getSightingById, deleteSighting} from "../../services/sightnings.ts";
@@ -36,6 +36,8 @@ export default function SightingDetail() {
     const {id} = useParams()
     const {user, authFetch} = useAuth()
     const navigate = useNavigate()
+    const location = useLocation()
+    const fromProfile = (location.state as { from?: string } | null)?.from === '/profile'
     const isOwner = user !== null &&
         state.status === 'loaded' && user.username === state.avistamiento.creator;
     const canEdit = isOwner && user?.role === 'USER';
@@ -81,7 +83,7 @@ export default function SightingDetail() {
             await deleteSighting(id, authFetch);
 
             setShowDeleteDialog(false);
-            navigate(LIST_ROUTE, { replace: true });
+            navigate(fromProfile ? '/profile' : LIST_ROUTE, { replace: true });
 
         } catch (err: unknown) {
             setDeleteError(
@@ -98,13 +100,14 @@ export default function SightingDetail() {
             if(deleting)return
             setDeleteError('');
             setShowDeleteDialog(false);
+            if (fromProfile) navigate('/profile', { replace: true })
     }
 
 
     return (
         <section className="dossier">
             <div className="dossier-top">
-                <Link to={LIST_ROUTE} className="dossier-back">← Volver a avistamientos</Link>
+                <Link to={fromProfile ? '/profile' : LIST_ROUTE} className="dossier-back">← {fromProfile ? 'Volver al perfil' : 'Volver a avistamientos'}</Link>
                 <div className="dossier-top-right">
                     <span className="dossier-tag">CLASSIFIED INVESTIGATIVE DOSSIER // DECLASSIFIED ARCHIVE</span>
                     {/* HU-036 (SCRUM-58/59): un visitante sin sesión necesita una forma de
@@ -166,6 +169,7 @@ export default function SightingDetail() {
                                             <Link
                                                 className="dossier-edit-link"
                                                 to={`/sightings/${a.id}/edit`}
+                                                state={fromProfile ? { from: '/profile' } : undefined}
                                             >
                                                 Editar avistamiento
                                                 <span aria-hidden="true">→</span>

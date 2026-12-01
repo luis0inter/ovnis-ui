@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { ChevronRight, UserRound } from 'lucide-react'
 import { useAuth } from '../../../auth/AuthContext.tsx'
 import type { Sighting } from '../../../types.ts'
-import { getMySightings } from '../../../services/sightnings.ts'
+import { deleteSighting, getMySightings } from '../../../services/sightnings.ts'
+import ConfirmationDialog from '../../../components/common/ConfirmationDialog.tsx'
 import './../../../styles/UserProfile.css'
 
 type HistoryState =
@@ -31,6 +32,9 @@ export default function UserProfile() {
     const { user, authFetch } = useAuth()
     const [data, setData] = useState<HistoryState>({ status: 'loading' })
     const [attempt, setAttempt] = useState(0)
+    const [deleteTarget, setDeleteTarget] = useState<Sighting | null>(null)
+    const [deleting, setDeleting] = useState(false)
+    const [deleteError, setDeleteError] = useState('')
 
     // HU-025 (SCRUM-75/76): GET /api/user/me/sightings ya filtra por el usuario
     // autenticado en el backend (criterio 2: no mezcla avistamientos de otros usuarios).
@@ -77,7 +81,7 @@ export default function UserProfile() {
                 <section className="ov-profile__panel ov-profile__history" aria-labelledby="ov-profile-history-title">
                     <div className="ov-profile__history-head">
                         <h2 id="ov-profile-history-title">Mis avistamientos</h2>
-                        <Link to="/sightings/new">+ Nuevo avistamiento</Link>
+                        <Link to="/sightings/new" state={{ from: '/profile' }}>+ Nuevo avistamiento</Link>
                     </div>
 
                     <div className="ov-profile__rule" />
@@ -113,18 +117,22 @@ export default function UserProfile() {
                                     to={`/sightings/${sighting.id}`}
                                     aria-label={`Ver detalle de ${sighting.title ?? 'avistamiento'}`}
                                     className="ov-profile__record-arrow"
+                                    state={{ from: '/profile' }}
                                 >
                                     <ChevronRight size={22} strokeWidth={1.8} />
                                 </Link>
                             </div>
 
                             <div className="ov-profile__actions">
-                                <Link to={`/sightings/${sighting.id}`}>Ver detalle</Link>
-                                <Link to={`/sightings/${sighting.id}/edit`}>Editar</Link>
+                                <Link to={`/sightings/${sighting.id}`} state={{ from: '/profile' }}>Ver detalle</Link>
+                                <Link to={`/sightings/${sighting.id}/edit`} state={{ from: '/profile' }}>Editar</Link>
                                 <button
                                     type="button"
-
-                                    disabled={false}
+                                    onClick={() => {
+                                        setDeleteError('')
+                                        setDeleteTarget(sighting)
+                                    }}
+                                    disabled={deleting}
                                 >
                                     Eliminar
                                 </button>
@@ -133,6 +141,37 @@ export default function UserProfile() {
                     ))}
                 </section>
             </div>
+
+            {deleteTarget && (
+                <ConfirmationDialog
+                    title="Eliminar avistamiento"
+                    pending={deleting}
+                    onCancel={() => {
+                        if (deleting) return
+                        setDeleteError('')
+                        setDeleteTarget(null)
+                    }}
+                    message="Estás a punto de eliminar el siguiente avistamiento:"
+                    description="Esta acción es permanente y no se puede deshacer"
+                    confirmLabel="Eliminar avistamiento"
+                    pendingLabel="Eliminando avistamiento..."
+                    error={deleteError}
+                    itemName={deleteTarget.title ?? 'Avistamiento sin título'}
+                    onConfirm={async () => {
+                        setDeleteError('')
+                        setDeleting(true)
+                        try {
+                            await deleteSighting(String(deleteTarget.id), authFetch)
+                            setDeleteTarget(null)
+                            setAttempt(n => n + 1)
+                        } catch (err: unknown) {
+                            setDeleteError(err instanceof Error ? err.message : 'No se pudo eliminar el avistamiento.')
+                        } finally {
+                            setDeleting(false)
+                        }
+                    }}
+                />
+            )}
         </main>
     )
 }
