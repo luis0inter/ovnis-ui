@@ -34,6 +34,9 @@ export default function SightingDetail() {
         state.status === 'loaded' && user.username === state.avistamiento.creator;
     const canEdit = isOwner && user?.role === 'USER';
     const canDelete = isOwner && user?.role === 'USER';
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
     useEffect(() => {
         if (!id) return
         let cancelled = false
