@@ -58,15 +58,19 @@ export default function SightingDetail() {
     }, [id, attempt])
 
     function handleOpenDelete() {
+        if(deleting || !canDelete)return
+        setDeleteError('');
         setShowDeleteDialog(true);
     }
 
     function handleConfirmDelete() {
-
+        console.log('deleted');
     }
 
     function handleCancelDelete() {
-
+            if(deleting)return
+            setDeleteError('');
+            setShowDeleteDialog(false);
     }
 
 
@@ -106,7 +110,7 @@ export default function SightingDetail() {
                         {canDelete && showDeleteDialog &&
                             <ConfirmationDialog title={"Eliminar avistamiento"} pending={deleting}
                                                 onCancel={handleCancelDelete}
-                                                message={`Estas apunto de eliminar el siguiente avistamiento: ${a.title ?? 'Untitled Sighting'}`}
+                                                message={`Estas apunto de eliminar el siguiente avistamiento:`}
                                                 description={"Esta acción es permanente y no se puede deshacer"}
                                                 confirmLabel={"Eliminar avistamiento"} onConfirm={handleConfirmDelete}
                                                 error={deleteError}
