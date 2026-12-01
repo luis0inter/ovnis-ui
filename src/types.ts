@@ -42,3 +42,21 @@ export interface SightingFormInput {
     fechaHora: string
     caracteristicasIds: number[]
 }
+
+export type ContentType = 'AVISTAMIENTO' | 'COMENTARIO'
+
+export type ReportReason =
+    | 'SOSPECHOSO'
+    | 'FALSO'
+    | 'INAPROPIADO'
+
+export interface ContentReport {
+    id: number
+    tipoContenido: ContentType
+    contenidoId: number
+    contenido: string
+    autor: string
+    reportadoPor: string
+    motivo: ReportReason
+    revisado: boolean
+}
