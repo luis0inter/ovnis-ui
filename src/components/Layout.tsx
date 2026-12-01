@@ -8,6 +8,7 @@ export default function Layout() {
   const isFullWidth =
     location.pathname === '/' ||
     location.pathname === '/admin/sightings' ||
+    location.pathname === '/admin/characteristics' ||
     location.pathname.startsWith('/sightings')
 
   return (
