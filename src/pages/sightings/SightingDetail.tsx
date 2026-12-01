@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { Calendar, MapPin } from 'lucide-react'
-import type {Sighting} from  '../../types.ts'
+import {useEffect, useState} from 'react'
+import {Link, useParams} from 'react-router'
+import {Calendar, MapPin} from 'lucide-react'
+import type {Sighting} from '../../types.ts'
 import {getSightingById} from "../../services/sightnings.ts";
-import { useAuth } from '../../auth/AuthContext.tsx'
+import {useAuth} from '../../auth/AuthContext.tsx'
 import "../../styles/SightingDetail.css"
 import ConfirmationDialog from "../../components/common/ConfirmationDialog.tsx";
 
@@ -11,13 +11,14 @@ type State =
     | { status: 'loading' }
     | { status: 'error'; message: string }
     | { status: 'notFound' }
-    | { status: 'loaded'; avistamiento: Sighting}
+    | { status: 'loaded'; avistamiento: Sighting }
 
 const LIST_ROUTE = '/sightings'
+
 function formatDate(iso: string) {
     const d = new Date(iso)
-    const date = d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' })
-    const hora = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+    const date = d.toLocaleDateString('es-MX', {day: 'numeric', month: 'long', year: 'numeric'})
+    const hora = d.toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'})
     return `${date} // ${hora}`
 }
 
@@ -30,10 +31,10 @@ export default function SightingDetail() {
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState('');
-    const [state, setState] = useState<State>({ status: 'loading' })
+    const [state, setState] = useState<State>({status: 'loading'})
     const [attempt, setAttempt] = useState(0)
-    const { id } = useParams()
-    const { user } = useAuth()
+    const {id} = useParams()
+    const {user} = useAuth()
     const isOwner = user !== null &&
         state.status === 'loaded' && user.username === state.avistamiento.creator;
     const canEdit = isOwner && user?.role === 'USER';
@@ -42,19 +43,29 @@ export default function SightingDetail() {
     useEffect(() => {
         if (!id) return
         let cancelled = false
-        setState({ status: 'loading' })
+        setState({status: 'loading'})
         getSightingById(id)
-            .then(a => { if (!cancelled) setState(a ? { status: 'loaded', avistamiento: a } : { status: 'notFound' }) })
-            .catch((err: Error) => { if (!cancelled) setState({ status: 'error', message: err.message }) })
-        return () => { cancelled = true }
+            .then(a => {
+                if (!cancelled) setState(a ? {status: 'loaded', avistamiento: a} : {status: 'notFound'})
+            })
+            .catch((err: Error) => {
+                if (!cancelled) setState({status: 'error', message: err.message})
+            })
+        return () => {
+            cancelled = true
+        }
 
     }, [id, attempt])
 
-    function handleOpenDelete(){
+    function handleOpenDelete() {
         setShowDeleteDialog(true);
     }
 
     function handleConfirmDelete() {
+
+    }
+
+    function handleCancelDelete() {
 
     }
 
@@ -92,7 +103,16 @@ export default function SightingDetail() {
                 const a = state.avistamiento
                 return (
                     <div className="dossier-grid">
-                        {canDelete && showDeleteDialog && <ConfirmationDialog title={"Eliminar avistamiento"} pending={deleting} onCancel={handleConfirmDelete}/>}
+                        {canDelete && showDeleteDialog &&
+                            <ConfirmationDialog title={"Eliminar avistamiento"} pending={deleting}
+                                                onCancel={handleCancelDelete}
+                                                message={`Estas apunto de eliminar el siguiente avistamiento: ${a.title ?? 'Untitled Sighting'}`}
+                                                description={"Esta acción es permanente y no se puede deshacer"}
+                                                confirmLabel={"Eliminar avistamiento"} onConfirm={handleConfirmDelete}
+                                                error={deleteError}
+                                                itemName={a.title ?? 'Untitled Sighting'}
+                                                pendingLabel={"Eliminando avistamiento..."}
+                            />}
                         {/* Left: case narrative */}
                         <div className="dossier-info">
                             <div>
@@ -101,12 +121,13 @@ export default function SightingDetail() {
 
                             </div>
                             <div className="dossier-meta">
-                                <div><MapPin size={14} /><span>{formatLocation(a) ?? 'Location unknown'}</span></div>
+                                <div><MapPin size={14}/><span>{formatLocation(a) ?? 'Location unknown'}</span></div>
                                 {a.fechaHora && (
-                                    <div className="dossier-meta-dim"><Calendar size={14} /><span>{formatDate(a.fechaHora)}</span></div>
+                                    <div className="dossier-meta-dim"><Calendar
+                                        size={14}/><span>{formatDate(a.fechaHora)}</span></div>
                                 )}
                             </div>
-                            <p className="dossier-desc">{a.description?? 'No description on file.'}</p>
+                            <p className="dossier-desc">{a.description ?? 'No description on file.'}</p>
                             <div className="dossier-actions">
                                 {canEdit && (
                                     <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
@@ -126,9 +147,9 @@ export default function SightingDetail() {
 
                         {/* Center: evidence viewer */}
                         <div className="dossier-media">
-                            {a.fotoUrl? (
+                            {a.fotoUrl ? (
                                 <div className="hud-border dossier-photo">
-                                    <img src={a.fotoUrl} alt={`Fotografía del avistamiento ${a.id}`} />
+                                    <img src={a.fotoUrl} alt={`Fotografía del avistamiento ${a.id}`}/>
                                 </div>
                             ) : (
                                 <div className="hud-border dossier-photo dossier-photo-empty">NO MEDIA ON FILE</div>
