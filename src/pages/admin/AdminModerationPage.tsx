@@ -20,7 +20,7 @@ import {
 } from '../../services/moderation.ts'
 
 import ConfirmationDialog from '../../components/common/ConfirmationDialog.tsx'
-import '../../styles/AdminModeration.css'
+import '../../styles/AdminModerationPage.css'
 
 type ModerationAction = 'review' | 'hide' | 'delete'
 
