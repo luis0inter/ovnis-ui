@@ -55,7 +55,14 @@
     padding: 24px;
 }
 
+.confirmation-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
 .confirmation-icon {
+    flex: 0 0 auto;
     width: 44px;
     height: 44px;
     display: grid;
@@ -93,4 +100,3 @@
         animation: none;
     }
 }
-

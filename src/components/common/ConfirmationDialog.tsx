@@ -37,14 +37,18 @@ export default function ConfirmationDialog({
 
     return (
         <ModalDialog
-            title={title}
+            title={
+                <span className="confirmation-title">
+                    <span className="confirmation-icon">
+                        <Trash2 size={22} aria-hidden="true" />
+                    </span>
+                    <span>{title}</span>
+                </span>
+            }
             className="confirmation-dialog"
             pending={pending}
             onCancel={onCancel}
         >
-            <div className="confirmation-icon">
-                <Trash2 size={28} aria-hidden="true" />
-            </div>
             <p className="confirmation-message">{message}</p>
             <strong className="confirmation-item">{itemName}</strong>
 

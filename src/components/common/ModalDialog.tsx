@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import "../../styles/ModalDialog.css";
 interface ModalDialogProps {
-    title: string;
+    title: ReactNode;
     children: ReactNode;
     pending: boolean;
     onCancel: () => void;

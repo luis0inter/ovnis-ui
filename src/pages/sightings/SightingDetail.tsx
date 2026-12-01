@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {Link, useParams, useNavigate} from 'react-router'
-import {Calendar, MapPin} from 'lucide-react'
+import {Calendar, MapPin, Trash2} from 'lucide-react'
 import type {Sighting} from '../../types.ts'
 import {getSightingById, deleteSighting} from "../../services/sightnings.ts";
 import {useAuth} from '../../auth/AuthContext.tsx'
@@ -160,16 +160,31 @@ export default function SightingDetail() {
                             </div>
                             <p className="dossier-desc">{a.description ?? 'No description on file.'}</p>
                             <div className="dossier-actions">
-                                {canEdit && (
-                                    <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
-                                        Editar avistamiento <span aria-hidden="true">→</span>
-                                    </Link>
-                                )}
+                                {(canEdit || canDelete) && (
+                                    <div className="dossier-actions">
+                                        {canEdit && (
+                                            <Link
+                                                className="dossier-edit-link"
+                                                to={`/sightings/${a.id}/edit`}
+                                            >
+                                                Editar avistamiento
+                                                <span aria-hidden="true">→</span>
+                                            </Link>
+                                        )}
 
-                                {canDelete && (
-                                    <button className="dossier-delete-btn" type="button" onClick={handleOpenDelete}>
-                                        Eliminar avistamiento <span aria-hidden="true">→</span>
-                                    </button>
+                                        {canDelete && (
+                                            <button
+                                                className="dossier-delete-btn"
+                                                type="button"
+                                                onClick={handleOpenDelete}
+                                                disabled={deleting}
+                                                aria-haspopup="dialog"
+                                            >
+                                                <Trash2 size={16} aria-hidden="true" />
+                                                Eliminar avistamiento
+                                            </button>
+                                        )}
+                                    </div>
                                 )}
                             </div>
 

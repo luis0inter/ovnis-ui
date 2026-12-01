@@ -1,124 +1,774 @@
+/* ==================================================
+   SIGHTING DETAIL
+   ================================================== */
+
 .dossier {
+    box-sizing: border-box;
     min-height: 100vh;
     padding: 80px 48px;
     background: #030609;
     color: #e2e8f0;
     font-family: 'Space Grotesk', sans-serif;
 }
-.dossier-top, .dossier-grid { max-width: 1600px; margin: 0 auto; }
+
+.dossier-top,
+.dossier-grid {
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+
+/* ==================================================
+   HEADER AND NAVIGATION
+   ================================================== */
+
 .dossier-top {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 32px; padding-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+
     font-family: 'Space Mono', monospace;
 }
-.dossier-back { color: #38bdf8; font-size: 12px; letter-spacing: 0.05em; text-decoration: none; }
-.dossier-back:hover { color: #7dd3fc; }
-.dossier-top-right { display: flex; align-items: center; gap: 20px; }
-.dossier-tag { font-size: 10px; letter-spacing: 0.25em; color: rgba(255, 255, 255, 0.4); }
-.dossier-auth { color: #38bdf8; font-size: 11px; letter-spacing: 0.05em; text-decoration: none; }
-.dossier-auth:hover { color: #7dd3fc; }
+
+.dossier-back {
+    color: #38bdf8;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+}
+
+.dossier-back:hover {
+    color: #7dd3fc;
+}
+
+.dossier-top-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.dossier-tag {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.dossier-auth {
+    color: #38bdf8;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+}
+
+.dossier-auth:hover {
+    color: #7dd3fc;
+}
+
+.dossier-back:focus-visible,
+.dossier-auth:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+
+/* ==================================================
+   MAIN GRID LAYOUT
+   ================================================== */
 
 .dossier-grid {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    grid-template-columns:
+        minmax(0, 3fr)
+        minmax(0, 6fr)
+        minmax(0, 3fr);
+
     gap: 32px;
     align-items: start;
 }
-.dossier-info { display: grid; gap: 24px; }
+
+.dossier-info,
+.dossier-media,
+.dossier-side {
+    min-width: 0;
+}
+
+.dossier-info {
+    display: grid;
+    gap: 24px;
+}
+
+
+/* ==================================================
+   CASE INFORMATION
+   ================================================== */
+
 .dossier-case {
-    display: block; font-family: 'Space Mono', monospace;
-    font-size: 11px; letter-spacing: 0.1em; color: rgba(56, 189, 248, 0.9);
+    display: block;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+
+    color: rgba(56, 189, 248, 0.9);
 }
+
 .dossier-title {
-    margin: 4px 0 0; font-family: 'Cormorant Garamond', serif;
-    font-weight: 300; font-size: 48px; line-height: 1.05; color: #fff;
+    margin: 4px 0 0;
+
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 48px;
+    line-height: 1.05;
+
+    color: #ffffff;
+
+    overflow-wrap: anywhere;
 }
+
 .dossier-meta {
-    display: grid; gap: 8px; padding-left: 12px;
+    display: grid;
+    gap: 8px;
+
+    min-width: 0;
+    padding-left: 12px;
+
     border-left: 1px solid rgba(56, 189, 248, 0.4);
-    font-family: 'Space Mono', monospace; font-size: 12px;
-    text-transform: uppercase; color: rgba(255, 255, 255, 0.7);
-}
-.dossier-meta div { display: flex; align-items: center; gap: 8px; }
-.dossier-meta svg { flex-shrink: 0; color: #38bdf8; }
-.dossier-meta-dim { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
-.dossier-desc { margin: 0; font-size: 12px; line-height: 1.65; color: #cbd5e1; }
 
-/* Corner brackets from the mockup */
-.hud-border { position: relative; border: 1px solid rgba(255, 255, 255, 0.08); }
-.hud-border::before, .hud-border::after {
-    content: ''; position: absolute; width: 6px; height: 6px;
-    border-color: rgba(56, 189, 248, 0.8); border-style: solid;
-}
-.hud-border::before { top: -2px; left: -2px; border-width: 1px 0 0 1px; }
-.hud-border::after { bottom: -2px; right: -2px; border-width: 0 1px 1px 0; }
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
 
-.dossier-photo { aspect-ratio: 16 / 10; background: rgba(0, 0, 0, 0.8); border-radius: 2px; }
-.dossier-photo img {
-    display: block; width: 100%; height: 100%; object-fit: cover;
-    filter: brightness(1.05) contrast(1.1);
-}
-.dossier-photo-empty {
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Space Mono', monospace; font-size: 10px;
-    letter-spacing: 0.25em; color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.7);
 }
 
-.dossier-panel { padding: 20px; border-radius: 4px; background: rgba(255, 255, 255, 0.02); }
-.dossier-label {
-    display: block; margin-bottom: 12px; font-family: 'Space Mono', monospace;
-    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+.dossier-meta div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.dossier-meta span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dossier-meta svg {
+    flex-shrink: 0;
+    color: #38bdf8;
+}
+
+.dossier-meta-dim {
+    font-size: 11px;
     color: rgba(255, 255, 255, 0.5);
 }
-.dossier-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.dossier-tags li {
-    padding: 4px 8px; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
-    font-family: 'Space Mono', monospace; font-size: 10px; color: #67e8f9;
+
+.dossier-desc {
+    margin: 0;
+
+    font-size: 12px;
+    line-height: 1.65;
+
+    color: #cbd5e1;
+
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
+
+/* ==================================================
+   HUD CORNER BRACKETS
+   ================================================== */
+
+.hud-border {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hud-border::before,
+.hud-border::after {
+    content: '';
+    position: absolute;
+
+    width: 6px;
+    height: 6px;
+
+    border-color: rgba(56, 189, 248, 0.8);
+    border-style: solid;
+
+    pointer-events: none;
+}
+
+.hud-border::before {
+    top: -2px;
+    left: -2px;
+    border-width: 1px 0 0 1px;
+}
+
+.hud-border::after {
+    bottom: -2px;
+    right: -2px;
+    border-width: 0 1px 1px 0;
+}
+
+
+/* ==================================================
+   EVIDENCE VIEWER
+   ================================================== */
+
+.dossier-photo {
+    aspect-ratio: 16 / 10;
+
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 2px;
+}
+
+.dossier-photo img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    border-radius: inherit;
+
+    filter: brightness(1.05) contrast(1.1);
+}
+
+.dossier-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    padding: 16px;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-align: center;
+
+    color: rgba(255, 255, 255, 0.5);
+}
+
+
+/* ==================================================
+   CHARACTERISTICS PANEL
+   ================================================== */
+
+.dossier-panel {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 20px;
+
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.dossier-label {
+    display: block;
+    margin-bottom: 12px;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.dossier-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+}
+
+.dossier-tags li {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 4px 8px;
+
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+
+    color: #67e8f9;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   LOADING, ERROR AND NOT FOUND STATES
+   ================================================== */
+
 .dossier-status {
-    max-width: 1600px; margin: 96px auto; text-align: center;
-    font-family: 'Space Mono', monospace; font-size: 12px;
-    letter-spacing: 0.2em; color: rgba(255, 255, 255, 0.5);
+    max-width: 1600px;
+    margin: 96px auto;
+
+    text-align: center;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+
+    color: rgba(255, 255, 255, 0.5);
+
+    overflow-wrap: anywhere;
 }
+
 .dossier-btn {
-    margin-top: 16px; padding: 8px 20px; border: 0; border-radius: 4px; cursor: pointer;
-    background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%); color: #050b14;
-    font-family: 'Space Mono', monospace; font-size: 12px;
-}
-.dossier-edit-link {
-    width: fit-content;
+    box-sizing: border-box;
     min-height: 44px;
+
+    margin-top: 16px;
+    padding: 8px 20px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: linear-gradient(
+            180deg,
+            #f1f5f9 0%,
+            #cbd5e1 100%
+    );
+
+    color: #050b14;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.dossier-btn:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 3px;
+}
+
+
+/* ==================================================
+   SCRUM-56: OWNER ACTIONS
+   ================================================== */
+
+.dossier-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+
+/* Shared styles for Edit and Delete */
+
+.dossier-edit-link,
+.dossier-delete-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
-    padding: 0 16px;
-    border: 1px solid #38bdf8;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 10px 16px;
+
+    border: 1px solid transparent;
     border-radius: 4px;
-    background: rgba(56, 189, 248, 0.08);
-    color: #38bdf8;
+
     font-family: 'Space Mono', monospace;
     font-size: 11px;
     font-weight: 700;
+    line-height: 1.5;
+
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    text-align: center;
     text-decoration: none;
-    transition: background .2s ease, color .2s ease, transform .2s ease;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+
+    transition:
+            background 0.2s ease,
+            color 0.2s ease,
+            transform 0.2s ease;
 }
+
+.dossier-edit-link svg,
+.dossier-delete-btn svg {
+    flex-shrink: 0;
+}
+
+
+/* ==================================================
+   EDIT SIGHTING ACTION
+   ================================================== */
+
+.dossier-edit-link {
+    border-color: #38bdf8;
+
+    background: rgba(56, 189, 248, 0.08);
+    color: #38bdf8;
+}
+
 .dossier-edit-link:hover {
     background: #38bdf8;
     color: #07151c;
+
     transform: translateY(-1px);
 }
+
+.dossier-edit-link:active {
+    transform: translateY(0);
+}
+
 .dossier-edit-link:focus-visible {
     outline: 2px solid #38bdf8;
     outline-offset: 3px;
 }
 
+
+/* ==================================================
+   SCRUM-56: DELETE SIGHTING ACTION
+   ================================================== */
+
+.dossier-delete-btn {
+    border-color: #f87171;
+
+    background: rgba(248, 113, 113, 0.08);
+    color: #f87171;
+}
+
+.dossier-delete-btn:hover:not(:disabled) {
+    background: #f87171;
+    color: #180709;
+
+    transform: translateY(-1px);
+}
+
+.dossier-delete-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.dossier-delete-btn:focus-visible {
+    outline: 2px solid #f87171;
+    outline-offset: 3px;
+}
+
+.dossier-delete-btn:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==================================================
+   SCRUM-56: CONFIRMATION DIALOG
+   Scoped to SightingDetail
+   ================================================== */
+
+.dossier .confirmation-dialog {
+    box-sizing: border-box;
+
+    min-width: 0;
+    max-width: calc(100% - 32px);
+
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+
+    border-color: rgba(248, 113, 113, 0.35);
+
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+.dossier .confirmation-dialog h2 {
+    font-size: 22px;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* Dialog action container */
+
+.dossier .confirmation-dialog .characteristic-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+
+/* Shared dialog button styles */
+
+.dossier .confirmation-dialog .characteristic-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    flex: 1 1 140px;
+
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 10px 16px;
+
+    border: 1px solid transparent;
+    border-radius: 4px;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    cursor: pointer;
+
+    transition:
+            background 0.2s ease,
+            color 0.2s ease;
+}
+
+.dossier .confirmation-dialog .characteristic-button svg {
+    flex-shrink: 0;
+}
+
+
+/* Cancel button */
+
+.dossier .confirmation-dialog .characteristic-button--secondary {
+    background: transparent;
+
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+.dossier .confirmation-dialog
+.characteristic-button--secondary:hover:not(:disabled) {
+    background: #1e293b;
+}
+
+.dossier .confirmation-dialog
+.characteristic-button--secondary:focus-visible {
+    outline: 2px solid #94a3b8;
+    outline-offset: 3px;
+}
+
+
+/* Confirm deletion button */
+
+.dossier .confirmation-dialog .characteristic-button--danger {
+    background: #b91c1c;
+
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+.dossier .confirmation-dialog
+.characteristic-button--danger:hover:not(:disabled) {
+    background: #991b1b;
+}
+
+.dossier .confirmation-dialog
+.characteristic-button--danger:focus-visible {
+    outline: 2px solid #f87171;
+    outline-offset: 3px;
+}
+
+
+/* Disabled dialog buttons */
+
+.dossier .confirmation-dialog .characteristic-button:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* Error messages */
+
+.dossier .confirmation-dialog .characteristic-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 12px;
+
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    border-radius: 4px;
+
+    background: rgba(248, 113, 113, 0.08);
+    color: #fca5a5;
+
+    font-size: 13px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.dossier .confirmation-dialog .characteristic-error svg {
+    flex-shrink: 0;
+}
+
+
+/* ==================================================
+   RESPONSIVE DESIGN
+   ================================================== */
+
+
+/* Tablet and smaller laptop screens */
+
 @media (max-width: 1024px) {
-    .dossier { padding: 64px 24px; }
-    .dossier-grid { grid-template-columns: minmax(0, 1fr); }
-    .dossier-tag { display: none; }
-    .dossier-top-right { gap: 12px; }
+    .dossier {
+        padding: 64px 24px;
+    }
+
+    .dossier-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .dossier-tag {
+        display: none;
+    }
+
+    .dossier-top-right {
+        gap: 12px;
+    }
+}
+
+
+/* Tablet owner actions */
+
+@media (min-width: 641px) and (max-width: 1024px) {
+    .dossier-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .dossier-actions .dossier-edit-link,
+    .dossier-actions .dossier-delete-btn {
+        flex: 1 1 220px;
+        width: auto;
+    }
+}
+
+
+/* Mobile screens */
+
+@media (max-width: 640px) {
+    .dossier {
+        padding: 48px 16px;
+    }
+
+    .dossier-top {
+        margin-bottom: 24px;
+        gap: 12px;
+    }
+
+    .dossier-grid {
+        gap: 24px;
+    }
+
+    .dossier-info {
+        gap: 20px;
+    }
+
+    .dossier-title {
+        font-size: clamp(32px, 8vw, 40px);
+    }
+
+    .dossier-panel {
+        padding: 16px;
+    }
+
+    .dossier-status {
+        margin: 64px auto;
+    }
+
+    .dossier-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .dossier-actions .dossier-edit-link,
+    .dossier-actions .dossier-delete-btn {
+        width: 100%;
+    }
+
+    .dossier .confirmation-dialog {
+        padding: 20px;
+    }
+
+    .dossier .confirmation-dialog h2 {
+        font-size: 20px;
+    }
+
+    .dossier .confirmation-dialog .characteristic-form-actions {
+        flex-direction: column;
+    }
+
+    .dossier .confirmation-dialog .characteristic-button {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+}
+
+
+/* ==================================================
+   ACCESSIBILITY: REDUCED MOTION
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .dossier-edit-link,
+    .dossier-delete-btn,
+    .dossier .confirmation-dialog .characteristic-button {
+        transition: none;
+    }
+
+    .dossier-edit-link:hover,
+    .dossier-edit-link:active,
+    .dossier-delete-btn:hover:not(:disabled),
+    .dossier-delete-btn:active:not(:disabled) {
+        transform: none;
+    }
 }
