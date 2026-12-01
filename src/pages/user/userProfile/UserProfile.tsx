@@ -1,32 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronRight, UserRound } from 'lucide-react'
 import { useAuth } from '../../../auth/AuthContext.tsx'
 import type { Sighting } from '../../../types.ts'
 import { deleteSighting, getMySightings } from '../../../services/sightnings.ts'
 import ConfirmationDialog from '../../../components/common/ConfirmationDialog.tsx'
+import ProfileIdentityCard from '../../../components/profile/ProfileIdentityCard.tsx'
+import ProfileSightingCard from '../../../components/profile/ProfileSightingCard.tsx'
 import './../../../styles/UserProfile.css'
 
 type HistoryState =
     | { status: 'loading' }
     | { status: 'error'; message: string }
     | { status: 'loaded'; items: Sighting[] }
-
-function formatDate(date?: string | null) {
-    if (!date) return 'Fecha no disponible'
-    const value = new Date(date)
-    if (Number.isNaN(value.getTime())) return 'Fecha no disponible'
-    return new Intl.DateTimeFormat('es-MX', {
-        day: 'numeric', month: 'short', year: 'numeric',
-    }).format(value)
-}
-
-function formatLocation(sighting: Sighting) {
-    const parts = [sighting.lugar, sighting.ciudad, sighting.region].filter(
-        (part): part is string => Boolean(part && part.trim())
-    )
-    return parts.length > 0 ? parts.join(', ') : null
-}
 
 export default function UserProfile() {
     const { user, authFetch } = useAuth()
@@ -57,25 +42,7 @@ export default function UserProfile() {
             </div>
 
             <div className="ov-profile__columns">
-                {/* Columna izquierda: datos del usuario */}
-                <aside className="ov-profile__panel ov-profile__identity" aria-label="Datos del usuario">
-                    <div className="ov-profile__user">
-                        <div className="ov-profile__avatar" aria-hidden="true">
-                            <UserRound size={23} strokeWidth={1.7} />
-                        </div>
-                        <div className="ov-profile__user-info">
-                            <h2>{user?.username === 'observador_demo' ? 'Observador' : (user?.username ?? 'Observador')}</h2>
-                            <span>@{user?.username ?? 'usuario'}</span>
-                        </div>
-                    </div>
-
-                    <div className="ov-profile__rule" />
-
-                    <dl className="ov-profile__account">
-                        <dt>TIPO DE CUENTA</dt>
-                        <dd>{user?.role === 'ADMIN' ? 'Administrador' : 'Usuario registrado'}</dd>
-                    </dl>
-                </aside>
+                <ProfileIdentityCard user={user} />
 
                 {/* Columna derecha: historial de avistamientos */}
                 <section className="ov-profile__panel ov-profile__history" aria-labelledby="ov-profile-history-title">
@@ -107,37 +74,15 @@ export default function UserProfile() {
                     )}
 
                     {data.status === 'loaded' && data.items.map(sighting => (
-                        <article className="ov-profile__record" key={sighting.id}>
-                            <div className="ov-profile__record-top">
-                                <div className="ov-profile__record-text">
-                                    <h3>{sighting.title ?? 'Registro de avistamiento'}</h3>
-                                    <p>{formatDate(sighting.fechaHora)} · {formatLocation(sighting) ?? 'Ubicación no disponible'}</p>
-                                </div>
-                                <Link
-                                    to={`/sightings/${sighting.id}`}
-                                    aria-label={`Ver detalle de ${sighting.title ?? 'avistamiento'}`}
-                                    className="ov-profile__record-arrow"
-                                    state={{ from: '/profile' }}
-                                >
-                                    <ChevronRight size={22} strokeWidth={1.8} />
-                                </Link>
-                            </div>
-
-                            <div className="ov-profile__actions">
-                                <Link to={`/sightings/${sighting.id}`} state={{ from: '/profile' }}>Ver detalle</Link>
-                                <Link to={`/sightings/${sighting.id}/edit`} state={{ from: '/profile' }}>Editar</Link>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setDeleteError('')
-                                        setDeleteTarget(sighting)
-                                    }}
-                                    disabled={deleting}
-                                >
-                                    Eliminar
-                                </button>
-                            </div>
-                        </article>
+                        <ProfileSightingCard
+                            key={sighting.id}
+                            sighting={sighting}
+                            deleting={deleting}
+                            onDelete={target => {
+                                setDeleteError('')
+                                setDeleteTarget(target)
+                            }}
+                        />
                     ))}
                 </section>
             </div>

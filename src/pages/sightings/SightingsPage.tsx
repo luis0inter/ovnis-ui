@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Calendar, MapPin } from 'lucide-react'
-import { Link } from 'react-router'
 import type { Sighting } from '../../types.ts'
 import { getSightings } from '../../services/sightnings.ts'
 import { useAuth } from '../../auth/AuthContext.tsx'
+import SightingsHeaderActions from '../../components/sightings/SightingsHeaderActions.tsx'
+import LocationFilterBar from '../../components/sightings/LocationFilterBar.tsx'
+import SightingCard from '../../components/sightings/SightingCard.tsx'
 import '../../styles/UserHome.css'
 import '../../styles/Sightings.css'
 
@@ -15,20 +16,6 @@ type ListState =
 interface LocationOptions {
     ciudades: string[]
     regiones: string[]
-}
-
-function formatDate(iso?: string | null) {
-    if (!iso) return null
-    const value = new Date(iso)
-    if (Number.isNaN(value.getTime())) return null
-    return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).format(value)
-}
-
-function formatLocation(sighting: Sighting) {
-    const parts = [sighting.lugar, sighting.ciudad, sighting.region].filter(
-        (part): part is string => Boolean(part && part.trim())
-    )
-    return parts.length > 0 ? parts.join(', ') : null
 }
 
 function uniqueSorted(values: Array<string | null>): string[] {
@@ -69,10 +56,6 @@ export default function SightingsPage() {
     return (
         <>
             <div className="user-home">
-                {/* HU-036 (SCRUM-58/59): un visitante sin sesión que llega aquí directamente
-                    necesita una forma de navegar a login/registro; antes no existía ninguna. */}
-
-
                 <main>
                     <section className="uh-hero" aria-labelledby="uh-title">
                         <div className="uh-sky" aria-hidden="true">
@@ -82,30 +65,9 @@ export default function SightingsPage() {
                             <div className="uh-planet"/>
                         </div>
 
-
                         <div className="uh-hero-content">
-
                             <h1 id="uh-title"><br/><em>Avistamientos</em></h1>
-
-                            {user?.role === 'ADMIN' && (
-                                <Link
-                                    to="/admin/characteristics"
-                                    className="uh-secondary-action"
-                                >
-                                    Administrar características
-                                </Link>
-                            )}
-
-                            {user?.role === 'USER' && (
-                                <Link to="/sightings/new" className="uh-secondary-action">
-                                    Publicar un avistamiento
-                                </Link>
-                            )}
-
-
                         </div>
-
-
                     </section>
 
                     <section className="uh-discovery" aria-labelledby="uh-discovery-title">
@@ -115,38 +77,21 @@ export default function SightingsPage() {
                                 <h2 id="uh-discovery-title">Avistamientos reportados</h2>
                                 <p>Reportes públicos compartidos por la comunidad.</p>
                             </div>
-                            <span className="uh-section-coordinate">OBSERVA · DOCUMENTA · COMPARTE</span>
+                            <div className="uh-section-actions">
+                                <span className="uh-section-coordinate">OBSERVA · DOCUMENTA · COMPARTE</span>
+                                <SightingsHeaderActions role={user?.role} />
+                            </div>
                         </div>
 
-                        <div className="uh-filters" role="group" aria-label="Filtrar por ubicación">
-                            <label className="uh-filter">
-                                <span>Ciudad</span>
-                                <select value={ciudad} onChange={e => setCiudad(e.target.value)}>
-                                    <option value="">Todas</option>
-                                    {locationOptions?.ciudades.map(c => (
-                                        <option key={c} value={c}>{c}</option>
-                                    ))}
-                                </select>
-                            </label>
-                            <label className="uh-filter">
-                                <span>Región</span>
-                                <select value={region} onChange={e => setRegion(e.target.value)}>
-                                    <option value="">Todas</option>
-                                    {locationOptions?.regiones.map(r => (
-                                        <option key={r} value={r}>{r}</option>
-                                    ))}
-                                </select>
-                            </label>
-                            {hasActiveFilter && (
-                                <button
-                                    type="button"
-                                    className="uh-filter-clear"
-                                    onClick={() => { setCiudad(''); setRegion('') }}
-                                >
-                                    Limpiar filtro
-                                </button>
-                            )}
-                        </div>
+                        <LocationFilterBar
+                            ciudad={ciudad}
+                            region={region}
+                            ciudades={locationOptions?.ciudades ?? []}
+                            regiones={locationOptions?.regiones ?? []}
+                            onCiudadChange={setCiudad}
+                            onRegionChange={setRegion}
+                            onClear={() => { setCiudad(''); setRegion('') }}
+                        />
 
                         {state.status === 'loading' && (
                             <p className="uh-sightings-status" role="status">Cargando avistamientos…</p>
@@ -171,29 +116,9 @@ export default function SightingsPage() {
 
                         {state.status === 'loaded' && state.items.length > 0 && (
                             <div className="uh-sighting-grid">
-                                {state.items.map(sighting => {
-                                    const date = formatDate(sighting.fechaHora)
-                                    const location = formatLocation(sighting)
-                                    return (
-                                        <Link className="uh-sighting-card" to={`/sightings/${sighting.id}`} key={sighting.id}>
-                                            <div className="uh-sighting-media">
-                                                {sighting.fotoUrl ? (
-                                                    <img src={sighting.fotoUrl} alt="" />
-                                                ) : (
-                                                    <span>SIN IMAGEN</span>
-                                                )}
-                                            </div>
-                                            <div className="uh-sighting-body">
-                                                <strong>{sighting.title ?? 'Avistamiento sin título'}</strong>
-                                                <div className="uh-sighting-meta">
-                                                    <span><MapPin size={13} aria-hidden="true"/> {location ?? 'Ubicación no disponible'}</span>
-                                                    {date && <span><Calendar size={13} aria-hidden="true"/> {date}</span>}
-                                                </div>
-                                                {sighting.description && <p>{sighting.description}</p>}
-                                            </div>
-                                        </Link>
-                                    )
-                                })}
+                                {state.items.map(sighting => (
+                                    <SightingCard sighting={sighting} key={sighting.id} />
+                                ))}
                             </div>
                         )}
                     </section>
@@ -204,8 +129,6 @@ export default function SightingsPage() {
                     <span>ARCHIVO DE OBSERVACIÓN <i>///</i> CIELOS SIN FRONTERAS</span>
                 </footer>
             </div>
-
-
         </>
     )
 }
