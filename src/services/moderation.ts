@@ -8,6 +8,7 @@ export async function getPendingReports(
     return authFetch<ContentReport[]>('/api/admin/reports')
 }
 
+
 // SCRUM-109: Mark a report as reviewed.
 export async function markReportReviewed(
     id: number,
