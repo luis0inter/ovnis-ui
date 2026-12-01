@@ -32,6 +32,7 @@ export default function SightingDetail() {
     const [attempt, setAttempt] = useState(0)
     const isOwner = user !== null &&
         state.status === 'loaded' && user.username === state.avistamiento.creator;
+    const canEdit = isOwner && user?.role === 'USER';
 
     useEffect(() => {
         if (!id) return
@@ -90,7 +91,7 @@ export default function SightingDetail() {
                                 )}
                             </div>
                             <p className="dossier-desc">{a.description?? 'No description on file.'}</p>
-                            {isOwner && (
+                            {canEdit && (
                                 <Link className="dossier-edit-link" to={`/sightings/${a.id}/edit`}>
                                     Editar avistamiento <span aria-hidden="true">→</span>
                                 </Link>

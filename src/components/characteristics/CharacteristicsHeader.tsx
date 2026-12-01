@@ -1,4 +1,5 @@
 import {Plus } from "lucide-react";
+import {Link} from "react-router";
 
 interface CharacteristicsHeaderProps{
     onCreate: () => void;
@@ -9,6 +10,9 @@ export default function CharacteristicsHeader({onCreate, disabled} : Characteris
     return(
         <div className="characteristics-table-header">
             <div className="characteristics-page-heading">
+                <Link to="/admin/sightings" className="characteristics-back-link">
+                    ← Volver a avistamientos
+                </Link>
                 <h1>Características</h1>
                 <p>Gestiona el catálogo de clasificación de avistamientos.</p>
             </div>

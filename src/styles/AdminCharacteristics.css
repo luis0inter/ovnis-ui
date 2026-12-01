@@ -17,6 +17,13 @@
     margin-bottom: 24px;
 }
 
+.characteristics-page-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
 .characteristics-page-heading h1 {
     margin: 0 0 4px;
     color: #e5e7eb;
@@ -26,6 +33,18 @@
 .characteristics-page-heading p {
     margin: 0;
     color: #94a3b8;
+}
+
+.characteristics-back-link {
+    margin-bottom: 8px;
+    color: #67e8f9;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.characteristics-back-link:hover {
+    text-decoration: underline;
 }
 
 .characteristics-table-card {
