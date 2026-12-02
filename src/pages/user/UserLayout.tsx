@@ -3,7 +3,7 @@ import NavBar from "../../components/NavBar.tsx";
 import { LogOut, Search } from 'lucide-react'
 import {useAuth} from "../../auth/AuthContext.tsx";
 export default function UserLayout() {
-    const { logout } = useAuth()
+    const { user, logout } = useAuth()
 
     return(
         <div className="user-layout">
@@ -17,9 +17,11 @@ export default function UserLayout() {
                 <div className="uh-header-actions">
                     <span className="uh-motto">La verdad está ahí fuera</span>
                     <span className="uh-divider" aria-hidden="true" />
-                    <Link className="uh-icon-link" to="/profile" aria-label="Ir a tu perfil" title="Tu perfil">
-                        <Search size={16} aria-hidden="true" />
-                    </Link>
+                    {user?.role === 'USER' && (
+                        <Link className="uh-icon-link" to="/profile" aria-label="Ir a tu perfil" title="Tu perfil">
+                            <Search size={16} aria-hidden="true" />
+                        </Link>
+                    )}
                     <button className="uh-submit" type="button" onClick={logout}>
                         <LogOut size={14} aria-hidden="true" />
                         <span>Cerrar sesión</span>
