@@ -7,7 +7,7 @@ import LocationFilterBar from '../../components/sightings/LocationFilterBar.tsx'
 import SightingCard from '../../components/sightings/SightingCard.tsx'
 import '../../styles/UserHome.css'
 import '../../styles/Sightings.css'
-
+import SightingGlobe from '../../components/sightings/SightingGlobe.tsx'
 type ListState =
     | { status: 'loading' }
     | { status: 'error'; message: string }
@@ -57,18 +57,9 @@ export default function SightingsPage() {
         <>
             <div className="user-home">
                 <main>
-                    <section className="uh-hero" aria-labelledby="uh-title">
-                        <div className="uh-sky" aria-hidden="true">
-                            <div className="uh-orbit uh-orbit-one"/>
-                            <div className="uh-orbit uh-orbit-two"/>
-                            <div className="uh-ufo"><span/></div>
-                            <div className="uh-planet"/>
-                        </div>
-
-                        <div className="uh-hero-content">
-                            <h1 id="uh-title"><br/><em>Avistamientos</em></h1>
-                        </div>
-                    </section>
+                    <div className="sightings-globe-section">
+                        <SightingGlobe />
+                    </div>
 
                     <section className="uh-discovery" aria-labelledby="uh-discovery-title">
                         <div className="uh-section-heading">
