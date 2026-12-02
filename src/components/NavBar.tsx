@@ -10,6 +10,7 @@ export const userLinks = [
 
 export const adminLinks = [
   { to: '/', label: 'Inicio' },
+  { to: '/admin/users', label: 'Usuarios' },
   { to: '/admin/sightings', label: 'Avistamientos' },
   { to: '/admin/settings', label: 'Ajustes' },
   { to: '/admin/moderation', label: 'Moderación' },

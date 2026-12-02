@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 
 import '../../styles/SightingGlobe.css'
+import { readGlobePreferences } from '../../utils/globePreferences.ts'
 
 const Globe = lazy(() => import('react-globe.gl'))
 
@@ -86,7 +87,11 @@ function GlobeViewer() {
     >('loading')
 
     const [ready, setReady] = useState(false)
-    const [rotating, setRotating] = useState(false)
+    const [globePreferences] = useState(() => readGlobePreferences())
+    const [rotating, setRotating] = useState(() =>
+        globePreferences.autoRotate
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
 
     // Verify WebGL support and texture availability.
     // Verify texture availability.
@@ -344,6 +349,10 @@ function GlobeViewer() {
 }
 
 export default function SightingGlobe() {
+    const [showInstructions] = useState(
+        () => readGlobePreferences().showInstructions
+    )
+
     return (
         <section
             className="sighting-globe"
@@ -373,9 +382,11 @@ export default function SightingGlobe() {
             </GlobeErrorBoundary>
 
             <footer className="sg-footer">
-                <span>
-                    ARRASTRA PARA GIRAR · SCROLL PARA ACERCAR
-                </span>
+                {showInstructions && (
+                    <span>
+                        ARRASTRA PARA GIRAR · SCROLL PARA ACERCAR
+                    </span>
+                )}
 
                 <span>
                     Visualización ilustrativa.
