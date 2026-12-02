@@ -36,7 +36,6 @@ export default function App() {
           </Route>
 
           <Route element={<RequireRole role="ADMIN" />}>
-            <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/settings" element={<AdminSettings />} />
             <Route path="admin/sightings" element={<SightingsPage />} />
             <Route
