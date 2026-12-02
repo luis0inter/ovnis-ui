@@ -196,3 +196,193 @@ dd { margin: 0; font-weight: 600; }
 .auth-link--primary {
   color: #56d9d4;
 }
+
+/* ========================================
+   RESPONSIVE NAVIGATION BAR
+   ======================================== */
+
+.app-header {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 66px;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+
+  gap: 1rem;
+  padding: 8px 1.5rem;
+}
+
+.app-header .app-brand {
+  white-space: nowrap;
+}
+
+/* Navigation links */
+
+.app-header .uh-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  width: 100%;
+  min-width: 0;
+  height: auto;
+
+  gap: 8px 20px;
+  padding: 0;
+
+  overflow: visible;
+}
+
+.app-header .uh-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  height: auto;
+
+  padding: 8px 4px;
+
+  color: #94a3b8;
+  text-decoration: none;
+  white-space: nowrap;
+
+  font-size: 0.7rem;
+}
+
+.app-header .uh-nav a:hover,
+.app-header .uh-nav a.active {
+  color: #67e8f9;
+}
+
+.app-header .uh-nav a.active::after {
+  bottom: 4px;
+  background: #67e8f9;
+}
+
+.app-header .uh-nav a:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Account section */
+
+.app-header .account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  min-width: 0;
+  gap: 8px;
+}
+
+.app-header .account-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tablets and small laptops */
+
+@media (max-width: 1200px) {
+  .app-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 16px;
+    padding: 12px 20px;
+  }
+
+  .app-header .app-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .app-header .account {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .app-header .uh-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+
+    justify-content: center;
+    gap: 4px 20px;
+
+    padding-top: 8px;
+
+    border-top: 1px solid
+    rgba(173, 195, 201, 0.14);
+  }
+}
+
+/* Mobile devices */
+
+@media (max-width: 640px) {
+  .app-header {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .app-header .app-brand {
+    font-size: 0.75rem;
+  }
+
+  .app-header .account {
+    gap: 6px;
+  }
+
+  .app-header .account-name,
+  .app-header .account .role {
+    display: none;
+  }
+
+  .app-header .uh-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    height: auto;
+
+    gap: 4px 12px;
+    padding: 8px 0 0;
+  }
+
+  .app-header .uh-nav a {
+    font-size: 0.65rem;
+    min-height: 44px;
+    padding: 6px;
+  }
+
+  .app-header .logout-button,
+  .app-header .auth-link {
+    min-height: 40px;
+    font-size: 0.65rem;
+    padding: 6px 10px;
+  }
+
+  .app-main:not(.app-main--full) {
+    padding: 20px 12px;
+  }
+}
+
+/* Small mobile devices */
+
+@media (max-width: 360px) {
+  .app-header .uh-nav {
+    gap: 2px 8px;
+  }
+
+  .app-header .uh-nav a {
+    font-size: 0.6rem;
+    padding: 6px 4px;
+  }
+}
