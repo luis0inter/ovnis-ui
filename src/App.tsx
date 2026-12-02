@@ -6,7 +6,6 @@ import RegisterPage from './pages/registerPage/RegisterPage.tsx'
 import UserHome from './pages/user/userHome/UserHome.tsx'
 import UserProfile from './pages/user/userProfile/UserProfile.tsx'
 import UserSettings from './pages/user/userSettings/UserSettings.tsx'
-import AdminUsers from './pages/admin/AdminUsers.tsx'
 import AdminSettings from './pages/admin/AdminSettings.tsx'
 import SightingDetail from './pages/sightings/SightingDetail.tsx'
 import SightingsPage from './pages/sightings/SightingsPage.tsx'
@@ -36,7 +35,7 @@ export default function App() {
           </Route>
 
           <Route element={<RequireRole role="ADMIN" />}>
-            <Route path="admin/users" element={<AdminUsers />} />
+
             <Route path="admin/settings" element={<AdminSettings />} />
             <Route path="admin/sightings" element={<SightingsPage />} />
             <Route
