@@ -93,6 +93,7 @@
   display: flex;
   align-items: center;
   color: #8e9699;
+  text-decoration: none;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.66rem;
   font-weight: 600;
