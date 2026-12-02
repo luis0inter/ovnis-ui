@@ -1,0 +1,306 @@
+/* ========================================
+   SCRUM-95: INTERACTIVE 3D GLOBE
+   ======================================== */
+
+.sighting-globe {
+    position: relative;
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: clamp(20px, 4vw, 48px);
+
+    background:
+            radial-gradient(
+                    ellipse at center,
+                    rgba(56, 189, 248, 0.06),
+                    transparent 65%
+            ),
+            #030609;
+
+    color: #e2e8f0;
+
+    border: 1px solid rgba(103, 232, 249, 0.14);
+    border-radius: 8px;
+
+    overflow: hidden;
+}
+
+/* Header */
+
+.sg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.sg-eyebrow {
+    display: block;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+
+    color: #67e8f9;
+}
+
+.sg-header h1 {
+    margin: 12px 0;
+
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 300;
+    line-height: 1.1;
+
+    color: #f1f5f9;
+}
+
+.sg-header p {
+    margin: 0;
+
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+
+    color: #94a3b8;
+}
+
+/* Orbital indicator */
+
+.sg-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border: 1px solid rgba(103, 232, 249, 0.2);
+    border-radius: 4px;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+
+    color: #67e8f9;
+}
+
+.sg-indicator > span {
+    width: 7px;
+    height: 7px;
+
+    background: #67e8f9;
+    border-radius: 50%;
+
+    box-shadow: 0 0 12px #67e8f9;
+}
+
+/* 3D scene */
+
+.sg-stage {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    min-width: 0;
+    height: clamp(320px, 48vw, 620px);
+
+    overflow: hidden;
+
+    background:
+            radial-gradient(
+                    circle at center,
+                    rgba(56, 189, 248, 0.08),
+                    transparent 58%
+            );
+}
+
+.sg-stage canvas {
+    display: block;
+    max-width: 100%;
+
+    cursor: grab;
+    touch-action: none;
+}
+
+.sg-stage canvas:active {
+    cursor: grabbing;
+}
+
+/* Loading and fallback */
+
+.sg-loading,
+.sg-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    box-sizing: border-box;
+    min-height: 280px;
+    padding: 20px;
+
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+
+    color: #94a3b8;
+}
+
+.sg-stage .sg-loading,
+.sg-stage .sg-fallback {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+}
+
+.sg-fallback svg {
+    max-width: 50%;
+    color: #67e8f9;
+
+    filter: drop-shadow(
+            0 0 20px rgba(103, 232, 249, 0.3)
+    );
+}
+
+.sg-fallback p {
+    margin: 0;
+    color: #e2e8f0;
+}
+
+/* Camera controls */
+
+.sg-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 12px;
+}
+
+.sg-controls button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    background: #0b141a;
+
+    border: 1px solid rgba(103, 232, 249, 0.25);
+    border-radius: 4px;
+
+    color: #67e8f9;
+    cursor: pointer;
+
+    transition:
+            background 0.2s ease,
+            color 0.2s ease,
+            border-color 0.2s ease;
+}
+
+.sg-controls button:hover {
+    background: #67e8f9;
+    border-color: #67e8f9;
+    color: #030609;
+}
+
+.sg-controls button[aria-pressed="true"] {
+    background: rgba(103, 232, 249, 0.18);
+    border-color: #67e8f9;
+}
+
+.sg-controls button:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 3px;
+}
+
+/* Footer */
+
+.sg-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 24px;
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(103, 232, 249, 0.12);
+
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+
+    color: #94a3b8;
+}
+
+/* Sightings page integration */
+
+.sightings-globe-section {
+    box-sizing: border-box;
+
+    width: 100%;
+    max-width: 1500px;
+
+    margin: 0 auto;
+    padding: 32px clamp(16px, 4vw, 48px);
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+    .sg-stage {
+        height: 480px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+    .sightings-globe-section {
+        padding: 20px 12px;
+    }
+
+    .sighting-globe {
+        padding: 20px 16px;
+    }
+
+    .sg-stage {
+        height: 320px;
+    }
+
+    .sg-header h1 {
+        font-size: 42px;
+    }
+
+    .sg-header p {
+        font-size: 12px;
+    }
+
+    .sg-controls {
+        gap: 8px;
+    }
+
+    .sg-footer {
+        font-size: 9px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .sg-controls button {
+        transition: none;
+    }
+}
